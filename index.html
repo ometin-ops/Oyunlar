@@ -1,0 +1,1261 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Geometri Atölyesi</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+/* Layout: kareli defter sayfası; tek sütun (en fazla 1040px). Ana sayfada konular ders sırasıyla alt alta, oyunda şekil solda / soru sağda. */
+:root{
+  --paper:#f3f6fb; --grid:rgba(47,91,211,.075); --card:#ffffff; --ink:#1b2742; --muted:#56637e; --line:#d5deeb;
+  --blue:#2f5bd3; --blue-soft:rgba(47,91,211,.1); --on-blue:#ffffff;
+  --mark:#dc4334; --fill:#f2bf2f; --fill-soft:rgba(246,201,69,.55);
+  --good:#127346; --good-bg:#dcf2e6; --bad:#b3301e; --bad-bg:#fbe3de;
+  --a1:#dc4334; --a2:#2a86d1; --a3:#2a9452;
+  --shadow:0 1px 0 rgba(27,39,66,.05), 0 10px 24px -16px rgba(27,39,66,.35);
+  --font-display:"Baloo 2","Trebuchet MS",system-ui,sans-serif;
+  --font-body:"Nunito","Segoe UI",system-ui,sans-serif;
+  --r:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#10172a; --grid:rgba(127,162,255,.07); --card:#18223a; --ink:#e6ecf8; --muted:#9aa8c3; --line:#2b3954;
+    --blue:#82a4ff; --blue-soft:rgba(130,164,255,.14); --on-blue:#0f1830;
+    --mark:#ff705f; --fill:#e9b92c; --fill-soft:rgba(233,185,44,.4);
+    --good:#56d394; --good-bg:rgba(86,211,148,.14); --bad:#ff7d6c; --bad-bg:rgba(255,125,108,.14);
+    --a1:#ff705f; --a2:#5db4ff; --a3:#55cf82;
+    --shadow:0 1px 0 rgba(0,0,0,.2), 0 10px 24px -16px rgba(0,0,0,.6);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#10172a; --grid:rgba(127,162,255,.07); --card:#18223a; --ink:#e6ecf8; --muted:#9aa8c3; --line:#2b3954;
+  --blue:#82a4ff; --blue-soft:rgba(130,164,255,.14); --on-blue:#0f1830;
+  --mark:#ff705f; --fill:#e9b92c; --fill-soft:rgba(233,185,44,.4);
+  --good:#56d394; --good-bg:rgba(86,211,148,.14); --bad:#ff7d6c; --bad-bg:rgba(255,125,108,.14);
+  --a1:#ff705f; --a2:#5db4ff; --a3:#55cf82;
+  --shadow:0 1px 0 rgba(0,0,0,.2), 0 10px 24px -16px rgba(0,0,0,.6);
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0; color:var(--ink); font-family:var(--font-body); font-size:16px; line-height:1.5;
+  background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:22px 22px;
+}
+h1,h2,h3{font-family:var(--font-display);line-height:1.1;text-wrap:balance;margin:0;font-weight:800}
+p{margin:0}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+sub{font-size:.7em}
+
+.wrap{max-width:1040px;margin:0 auto;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:20px 56px}
+.eyebrow{font-weight:800;font-size:.78rem;letter-spacing:.09em;text-transform:uppercase;color:var(--blue)}
+
+/* Ana sayfa */
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:center;padding-block:8px 28px}
+.hero-text{display:grid;gap:12px}
+.hero h1{font-size:clamp(2.6rem,6.4vw,4.4rem);letter-spacing:-.015em}
+.hero h1 span{background:linear-gradient(transparent 60%, var(--fill-soft) 60%, var(--fill-soft) 92%, transparent 92%)}
+.lead{font-size:1.12rem;color:var(--muted);max-width:50ch}
+.hero-fig svg{display:block;width:100%;max-width:400px;height:auto;margin-inline:auto}
+.topics h2{font-size:1.5rem;margin-bottom:12px}
+.topic-list{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.topic{
+  display:grid;grid-template-columns:2.2rem 112px minmax(0,1fr) auto;gap:18px;align-items:center;width:100%;text-align:left;
+  background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:14px 20px;cursor:pointer;box-shadow:var(--shadow);
+  transition:border-color .15s, transform .15s;
+}
+.topic:hover{border-color:var(--blue);transform:translateY(-2px)}
+.tnum{font-family:var(--font-display);font-weight:800;font-size:2.3rem;color:var(--blue);text-align:center;line-height:1}
+.tfig svg{display:block;width:112px;height:80px}
+.ttext{display:grid;gap:2px;min-width:0}
+.tsub{font-weight:800;color:var(--mark);font-size:.78rem;letter-spacing:.07em;text-transform:uppercase}
+.tname{font-family:var(--font-display);font-weight:800;font-size:1.4rem;line-height:1.15}
+.tdesc{color:var(--muted)}
+.tmeta{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.tbest{font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.play-pill{background:var(--blue);color:var(--on-blue);font-weight:800;border-radius:999px;padding:6px 18px}
+.stars{font-size:1.25rem;letter-spacing:2px;line-height:1;color:var(--fill)}
+.stars .off{color:var(--line)}
+.foot{margin-top:26px;color:var(--muted);font-size:.92rem;max-width:70ch}
+@media (max-width:720px){
+  .hero{grid-template-columns:1fr}
+  .hero-fig{order:-1}
+  .hero-fig svg{max-width:280px}
+}
+@media (max-width:620px){
+  .topic{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"num fig" "text text" "meta meta";gap:10px 14px;padding:14px 16px}
+  .tnum{grid-area:num}.tfig{grid-area:fig}.ttext{grid-area:text}
+  .tmeta{grid-area:meta;flex-direction:row;align-items:center;justify-content:space-between}
+}
+
+/* Oyun ekranı */
+.gamebar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding-block:4px 16px}
+.back{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:6px 16px;font-weight:800;cursor:pointer}
+.back:hover{border-color:var(--blue)}
+.gtitle{flex:1 1 220px;min-width:0;display:grid}
+.gtitle h2{font-size:1.6rem}
+.progress{display:flex;gap:4px}
+.progress i{width:16px;height:9px;border-radius:5px;background:var(--line)}
+.progress i.now{background:var(--blue)}
+.progress i.ok{background:var(--good)}
+.progress i.no{background:var(--bad)}
+.score{font-weight:800;font-variant-numeric:tabular-nums}
+
+.card{background:var(--card);border:2px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.round{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.figbox{padding:16px;border-right:2px dashed var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-width:0}
+.qbox{padding:20px 22px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.qnum{font-size:.82rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.prompt{display:grid;gap:6px}
+.prompt h3{font-size:1.45rem}
+.prompt .sub{color:var(--muted)}
+@media (max-width:760px){
+  .round{grid-template-columns:1fr}
+  .figbox{border-right:0;border-bottom:2px dashed var(--line)}
+}
+.fig{display:block;width:100%;height:auto;max-height:340px;overflow:visible}
+.caption{font-weight:700;text-align:center;color:var(--muted)}
+.caption b{color:var(--ink)}
+
+/* SVG çizim stilleri */
+.shape{fill:var(--fill-soft);stroke:none}
+.outline{fill:none;stroke:var(--ink);stroke-width:3;stroke-linejoin:round}
+.tri{fill:var(--fill-soft);stroke:var(--mark);stroke-width:3;stroke-linejoin:round}
+.circ{fill:none;stroke:var(--ink);stroke-width:2.5}
+.dot{fill:var(--ink)}
+.ext{stroke:var(--ink);stroke-width:2;stroke-dasharray:6 5}
+.side-hi{stroke:var(--blue);stroke-width:7;stroke-linecap:round}
+.tick{stroke:var(--mark);stroke-width:2.5;stroke-linecap:round}
+.line{stroke:var(--ink);stroke-width:2.5}
+.base{stroke:var(--ink);stroke-width:3}
+.lbl{font-family:var(--font-body);font-weight:800;font-size:17px;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:5px;stroke-linejoin:round}
+.lbl.vtx{font-size:19px}
+.lbl.side{font-size:15px;fill:var(--blue)}
+.lbl.ang{font-size:15px}
+.lbl.q{fill:var(--mark);font-size:20px}
+.diag{stroke:var(--mark);stroke-width:3.5;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw .35s ease-out forwards}
+.diag.static{stroke-dasharray:none;stroke-dashoffset:0;animation:none}
+.diag.missing{stroke:var(--blue);stroke-dasharray:8 7;stroke-dashoffset:0;animation:none}
+.edge-flash{stroke:var(--bad);stroke-width:8;stroke-linecap:round;opacity:.8;animation:fade .9s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes fade{to{opacity:0}}
+.vh{cursor:pointer;outline:none}
+.vh .hit{fill:transparent}
+.vh .dotv{fill:var(--card);stroke:var(--ink);stroke-width:3;transition:fill .12s}
+.vh:hover .dotv,.vh:focus-visible .dotv{stroke:var(--blue);fill:var(--blue-soft)}
+.vh.sel .dotv{fill:var(--mark);stroke:var(--mark)}
+.handle{fill:var(--card);stroke:var(--blue);stroke-width:4;cursor:grab;outline:none}
+.handle:focus-visible{stroke:var(--mark)}
+
+/* Cevaplar */
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choices.stack{grid-template-columns:1fr}
+.choice{
+  background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px 14px;min-height:56px;
+  font-weight:800;font-size:1.08rem;cursor:pointer;transition:border-color .12s, background .12s;
+}
+.choice:hover:not(:disabled){border-color:var(--blue);background:var(--blue-soft)}
+.choice:disabled{cursor:default}
+.choice.picked{border-color:var(--blue);background:var(--blue-soft)}
+.choice.right{border-color:var(--good);background:var(--good-bg);color:var(--good)}
+.choice.wrong{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+.choice svg{display:block;width:100%;height:auto;max-height:100px}
+.choice .shape{fill:var(--fill-soft)}
+.seg{display:grid;gap:6px}
+.seg-title{font-size:.8rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.seg .choices{grid-template-columns:repeat(3,1fr)}
+.seg .choice{font-size:.98rem;padding:10px 8px}
+.btn{border:0;border-radius:12px;padding:12px 22px;font-weight:800;font-size:1.05rem;cursor:pointer;justify-self:start}
+.btn.primary{background:var(--blue);color:var(--on-blue)}
+.btn.ghost{background:transparent;border:2px solid var(--line)}
+.btn.ghost:hover{border-color:var(--blue)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.status{min-height:3em;color:var(--muted);font-weight:700}
+.status.warn{color:var(--bad)}
+.counter{font-weight:800;font-variant-numeric:tabular-nums}
+
+.anglecards{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;padding:24px 0}
+.anglecards span{font-family:var(--font-display);font-weight:800;font-size:2.3rem;background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:6px 18px;min-width:3.4em;text-align:center}
+.anglecards span.q{color:var(--mark);border-color:var(--mark)}
+
+.numpad{display:grid;gap:10px;max-width:300px;width:100%}
+.display{font-family:var(--font-display);font-size:2.4rem;font-weight:800;text-align:center;border:2px solid var(--line);border-radius:12px;padding:2px;background:var(--paper);font-variant-numeric:tabular-nums}
+.display.right{border-color:var(--good);background:var(--good-bg);color:var(--good)}
+.display.wrong{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.keys button{background:var(--card);border:2px solid var(--line);border-radius:10px;padding:10px 0;font-weight:800;font-size:1.25rem;cursor:pointer}
+.keys button:hover:not(:disabled){border-color:var(--blue)}
+.keys button.ok{background:var(--blue);border-color:var(--blue);color:var(--on-blue);font-size:1rem}
+.keys button:disabled{opacity:.5;cursor:default}
+
+.feedback{border-radius:12px;padding:14px 16px;display:grid;gap:8px}
+.feedback.ok{background:var(--good-bg)}
+.feedback.no{background:var(--bad-bg)}
+.verdict{font-family:var(--font-display);font-weight:800;font-size:1.4rem;line-height:1.1}
+.feedback.ok .verdict{color:var(--good)}
+.feedback.no .verdict{color:var(--bad)}
+
+.sliders{display:grid;gap:8px;width:100%}
+.slider{display:grid;grid-template-columns:7.2em minmax(0,1fr) 3.4em;align-items:center;gap:10px;font-weight:700}
+.slider input{width:100%;accent-color:var(--blue)}
+.slider output{font-variant-numeric:tabular-nums;text-align:right}
+.readout{font-weight:700;text-align:center}
+.readout b{color:var(--mark)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip{background:var(--paper);border:2px solid var(--line);border-radius:999px;padding:4px 12px;font-weight:700;font-size:.9rem;cursor:pointer}
+.chip:hover{border-color:var(--blue)}
+
+/* Giriş ve kural kutusu */
+.intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+.intro-text{padding:22px 24px;display:flex;flex-direction:column;gap:14px}
+.intro-text h3{font-size:1.9rem}
+.intro-lab{padding:18px;border-left:2px dashed var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-width:0}
+@media (max-width:760px){.intro{grid-template-columns:1fr}.intro-lab{border-left:0;border-top:2px dashed var(--line)}}
+.rule{display:grid;gap:10px;max-width:62ch}
+.rule ul{margin:0;padding-left:1.2em;display:grid;gap:6px}
+.term{color:var(--mark);font-weight:800}
+.howto{background:var(--blue-soft);border-radius:12px;padding:10px 14px;font-weight:600}
+.rulebox{margin-top:14px;padding:4px 20px}
+.rulebox summary{cursor:pointer;font-weight:800;padding-block:10px;color:var(--blue)}
+.rulebox .rule{padding-bottom:16px}
+.legend{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;font-weight:700}
+.sw{display:inline-block;width:20px;height:7px;border-radius:4px;margin-right:8px;vertical-align:middle}
+.sw-side{background:var(--blue)}.sw-dot{width:11px;height:11px;border-radius:50%;background:var(--ink)}.sw-ic{background:var(--mark)}.sw-dis{background:var(--a3)}
+.minis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 12px;width:100%}
+.mini{display:grid;gap:2px;text-align:center;font-weight:800;font-size:.9rem}
+.mini svg{width:100%;height:auto}
+.mini .lbl{font-size:13px;stroke-width:4px}
+.lab-hint{font-weight:700;color:var(--muted);text-align:center}
+.sum{font-family:var(--font-display);font-weight:800;font-size:1.6rem;text-align:center;font-variant-numeric:tabular-nums}
+.lab-tri{touch-action:none}
+
+/* Sonuç */
+.end{padding:34px 24px;text-align:center;display:grid;justify-items:center;gap:12px}
+.end h3{font-size:2rem}
+.bigstars{font-size:3.6rem;letter-spacing:.12em;line-height:1}
+.end .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:8px}
+.newbest{font-weight:800;color:var(--good)}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+.confetti i{position:absolute;top:-30px;width:18px;height:18px;animation:fall linear forwards}
+.confetti i.t{clip-path:polygon(50% 0,100% 100%,0 100%)}
+.confetti i.p{clip-path:polygon(50% 0,100% 38%,82% 100%,18% 100%,0 38%)}
+.confetti i.h{clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
+@keyframes fall{to{transform:translateY(112vh) rotate(560deg)}}
+@media (prefers-reduced-motion: reduce){
+  *{transition:none!important}
+  .diag{animation:none;stroke-dashoffset:0;stroke-dasharray:none}
+  .confetti{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <main id="home">
+    <section class="hero">
+      <div class="hero-text">
+        <p class="eyebrow">5. Sınıf Matematik · Geometrik Şekiller</p>
+        <h1>Geometri <span>Atölyesi</span></h1>
+        <p class="lead">Çokgenlerden üçgenlere, her konu için ayrı bir oyun. Her oyun 10 sorudan oluşur; her cevaptan sonra kısa bir açıklama gelir. Doğru cevap verdikçe yıldız toplarsın.</p>
+      </div>
+      <div class="hero-fig" aria-hidden="true">
+        <svg viewBox="40 36 340 250">
+          <circle class="circ" cx="160" cy="180" r="100"/>
+          <circle class="circ" cx="260" cy="180" r="100"/>
+          <polygon class="tri" points="160,180 260,180 210,93.4"/>
+          <g id="arm">
+            <line x1="160" y1="180" x2="160" y2="80" style="stroke:var(--blue);stroke-width:3;stroke-dasharray:2 6;stroke-linecap:round"/>
+            <circle cx="160" cy="80" r="6" style="fill:var(--blue)"/>
+            <animateTransform attributeName="transform" type="rotate" from="0 160 180" to="360 160 180" dur="10s" repeatCount="indefinite"/>
+          </g>
+          <circle class="dot" cx="160" cy="180" r="5"/><circle class="dot" cx="260" cy="180" r="5"/><circle class="dot" cx="210" cy="93.4" r="5"/>
+          <text class="lbl vtx" x="146" y="198" text-anchor="middle" dominant-baseline="central">M</text>
+          <text class="lbl vtx" x="274" y="198" text-anchor="middle" dominant-baseline="central">O</text>
+          <text class="lbl vtx" x="210" y="72" text-anchor="middle" dominant-baseline="central">P</text>
+          <text class="lbl side" x="210" y="198" text-anchor="middle" dominant-baseline="central">r</text>
+          <text class="lbl side" x="174" y="130" text-anchor="middle" dominant-baseline="central">r</text>
+          <text class="lbl side" x="246" y="130" text-anchor="middle" dominant-baseline="central">r</text>
+        </svg>
+      </div>
+    </section>
+    <section class="topics" aria-labelledby="topicsTitle">
+      <h2 id="topicsTitle">Konular ve oyunlar</h2>
+      <ol class="topic-list" id="topicList"></ol>
+      <p class="foot">Konular, ders kitabındaki sırayla dizildi. Her oyunun başında konunun kısa bir özeti var; oyun sırasında da “Konuyu hatırla” kutusunu açabilirsin. En iyi skorlar bu tarayıcıda saklanır.</p>
+    </section>
+  </main>
+
+  <section id="play" hidden>
+    <div class="gamebar">
+      <button class="back" id="backBtn" type="button">← Konular</button>
+      <div class="gtitle"><span class="eyebrow" id="gTopic"></span><h2 id="gTitle"></h2></div>
+      <div class="progress" id="progress" aria-hidden="true"></div>
+      <div class="score" id="scoreBox" aria-live="polite"></div>
+    </div>
+    <div id="screen"></div>
+  </section>
+</div>
+
+<script>
+(() => {
+"use strict";
+
+/* ---------- Yardımcılar ---------- */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const deg = r => r * 180 / Math.PI, rad = d => d * Math.PI / 180;
+const lower = s => s.toLocaleLowerCase("tr");
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* depolama kapalı olabilir */ } }
+};
+
+const ROUNDS = 10;
+const PRAISE = ["Harika!", "Doğru!", "Süper!", "Aferin!", "Tam isabet!", "Bravo!"];
+const POLY = { 3: "Üçgen", 4: "Dörtgen", 5: "Beşgen", 6: "Altıgen", 7: "Yedigen", 8: "Sekizgen" };
+const LETTERS = "ABCDEFGHKLMNPRST".split("");
+const AK = { dar: "Dar açılı", dik: "Dik açılı", genis: "Geniş açılı" };
+const SK = { cesit: "Çeşitkenar", ikiz: "İkizkenar", esk: "Eşkenar" };
+
+/* ---------- Geometri ---------- */
+const P = (x, y) => ({ x, y });
+const add = (a, b) => P(a.x + b.x, a.y + b.y);
+const sub = (a, b) => P(a.x - b.x, a.y - b.y);
+const mul = (a, k) => P(a.x * k, a.y * k);
+const len = a => Math.hypot(a.x, a.y);
+const unit = a => { const l = len(a) || 1; return P(a.x / l, a.y / l); };
+const mid = (a, b) => P((a.x + b.x) / 2, (a.y + b.y) / 2);
+const centroid = pts => P(pts.reduce((s, p) => s + p.x, 0) / pts.length, pts.reduce((s, p) => s + p.y, 0) / pts.length);
+const f1 = n => Math.round(n * 10) / 10;
+const pts2str = pts => pts.map(p => `${f1(p.x)},${f1(p.y)}`).join(" ");
+
+// Matematik koordinatlarındaki (y yukarı) noktaları ekrana sığdırır.
+function fitTo(pts, W, H, pad, circles = []) {
+  const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+  circles.forEach(c => { xs.push(c.x - c.r, c.x + c.r); ys.push(c.y - c.r, c.y + c.r); });
+  const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+  const s = Math.min((W - 2 * pad) / ((maxX - minX) || 1), (H - 2 * pad) / ((maxY - minY) || 1));
+  const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+  return { map: p => P(W / 2 + (p.x - cx) * s, H / 2 - (p.y - cy) * s), s };
+}
+
+function regular(n, side = 1) {
+  const R = side / (2 * Math.sin(Math.PI / n)), start = -Math.PI / 2 - Math.PI / n;
+  return Array.from({ length: n }, (_, i) => P(R * Math.cos(start + i * 2 * Math.PI / n), R * Math.sin(start + i * 2 * Math.PI / n)));
+}
+function makePolygon(n) {
+  const ry = 0.72 + Math.random() * 0.28, off = Math.random() * Math.PI * 2, step = 2 * Math.PI / n;
+  return Array.from({ length: n }, (_, i) => { const a = off + i * step + (Math.random() - 0.5) * step * 0.45; return P(Math.cos(a), ry * Math.sin(a)); });
+}
+// A tabanın solunda, B sağında; c = |AB| = 1
+function triFromAngles(A, B, C) {
+  const b = Math.sin(rad(B)) / Math.sin(rad(C));
+  return [P(0, 0), P(1, 0), P(b * Math.cos(rad(A)), b * Math.sin(rad(A)))];
+}
+// a = |BC|, b = |CA|, c = |AB|
+function triFromSides(a, b, c) {
+  const x = (b * b + c * c - a * a) / (2 * c);
+  return [P(0, 0), P(c, 0), P(x, Math.sqrt(Math.max(0, b * b - x * x)))];
+}
+function intersect(r1, r2, d) {
+  const x = (d * d + r1 * r1 - r2 * r2) / (2 * d), h2 = r1 * r1 - x * x;
+  return h2 > 1e-6 ? P(x, Math.sqrt(h2)) : null;
+}
+
+/* ---------- SVG parçaları ---------- */
+const svgWrap = (W, H, inner, cls = "") => `<svg class="fig ${cls}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${inner}</svg>`;
+const text = (p, s, cls = "lbl") => `<text class="${cls}" x="${f1(p.x)}" y="${f1(p.y)}" text-anchor="middle" dominant-baseline="central">${s}</text>`;
+const lineEl = (a, b, cls, extra = "") => `<line class="${cls}" x1="${f1(a.x)}" y1="${f1(a.y)}" x2="${f1(b.x)}" y2="${f1(b.y)}" ${extra}/>`;
+
+// V köşesinde, VA ile VB arasındaki (küçük) açıyı işaretler.
+function angleMark(V, A, B, r, color, label, opts = {}) {
+  const a1 = Math.atan2(A.y - V.y, A.x - V.x), a2 = Math.atan2(B.y - V.y, B.x - V.x);
+  let d = a2 - a1;
+  while (d > Math.PI) d -= 2 * Math.PI;
+  while (d <= -Math.PI) d += 2 * Math.PI;
+  const size = Math.abs(deg(d));
+  let out = "";
+  if (!opts.noRight && Math.abs(size - 90) < 0.6) {
+    const u = unit(sub(A, V)), w = unit(sub(B, V)), s = r * 0.6;
+    const q1 = add(V, mul(u, s)), q3 = add(V, mul(w, s)), q2 = add(q1, mul(w, s)), c = add(V, mul(add(u, w), s / 2));
+    out += `<path d="M${f1(q1.x)} ${f1(q1.y)} L${f1(q2.x)} ${f1(q2.y)} L${f1(q3.x)} ${f1(q3.y)}" style="fill:none;stroke:${color};stroke-width:2.5"/>`;
+    out += `<circle cx="${f1(c.x)}" cy="${f1(c.y)}" r="2.6" style="fill:${color}"/>`;
+  } else {
+    const arc = [];
+    for (let i = 0; i <= 28; i++) { const a = a1 + d * i / 28; arc.push(`${f1(V.x + r * Math.cos(a))} ${f1(V.y + r * Math.sin(a))}`); }
+    out += `<path d="M${f1(V.x)} ${f1(V.y)} L${arc.join(" L")} Z" style="fill:${color};fill-opacity:.24;stroke:none"/>`;
+    out += `<path d="M${arc.join(" L")}" style="fill:none;stroke:${color};stroke-width:2.5"/>`;
+  }
+  if (label) {
+    const bis = a1 + d / 2, dist = r + 17 + (size < 42 ? 12 : 0);
+    out += text(P(V.x + dist * Math.cos(bis), V.y + dist * Math.sin(bis)), label, opts.cls || "lbl ang");
+  }
+  return out;
+}
+function sideLabel(A, B, C0, s, gap = 17) {
+  const m = mid(A, B), u = unit(sub(B, A));
+  let nrm = P(-u.y, u.x);
+  if ((m.x - C0.x) * nrm.x + (m.y - C0.y) * nrm.y < 0) nrm = mul(nrm, -1);
+  // Yazı yataydır: kenar dik ya da eğik olduğunda etiketi yazının yarı genişliği kadar daha uzağa koy.
+  return text(add(m, mul(nrm, gap + Math.abs(nrm.x) * s.replace(/<[^>]+>/g, "").length * 4.3)), s, "lbl side");
+}
+function ticks(A, B, k) {
+  const m = mid(A, B), u = unit(sub(B, A)), nrm = P(-u.y, u.x);
+  let o = "";
+  for (let i = 0; i < k; i++) { const c = add(m, mul(u, (i - (k - 1) / 2) * 7)); o += lineEl(add(c, mul(nrm, 8)), sub(c, mul(nrm, 8)), "tick"); }
+  return o;
+}
+function sector(c, R, t1, t2, col) {
+  const a = P(c.x + R * Math.cos(t1), c.y + R * Math.sin(t1)), b = P(c.x + R * Math.cos(t2), c.y + R * Math.sin(t2));
+  return `<path d="M${f1(c.x)} ${f1(c.y)} L${f1(a.x)} ${f1(a.y)} A${R} ${R} 0 ${t2 - t1 > Math.PI ? 1 : 0} 1 ${f1(b.x)} ${f1(b.y)} Z" style="fill:${col};fill-opacity:.32;stroke:${col};stroke-width:2.5"/>`;
+}
+
+// Çokgen (üçgen dahil) çizimi. marks: [{i, type:"ic"|"dis", label, color, r}], sideLabels, ticks, diags, sideHi
+function polyFig(pts, labels, o = {}) {
+  const W = o.W || 400, H = o.H || 300, n = pts.length;
+  const { map } = fitTo(pts, W, H, o.pad ?? 46);
+  const S = pts.map(map), C0 = centroid(S);
+  let g = `<polygon class="shape" points="${pts2str(S)}"/>`;
+  (o.marks || []).forEach(m => {
+    const V = S[m.i], prev = S[(m.i - 1 + n) % n], nx = S[(m.i + 1) % n], col = m.color || "var(--mark)", r = m.r || 26;
+    if (m.type === "dis") {
+      const ext = add(V, mul(unit(sub(V, prev)), m.ext || 62));
+      g += lineEl(V, ext, "ext") + angleMark(V, ext, nx, r, col, m.label);
+    } else g += angleMark(V, prev, nx, r, col, m.label, { cls: m.cls });
+  });
+  (o.diags || []).forEach(([i, j]) => { g += lineEl(S[i], S[j], "diag static"); });
+  g += `<polygon class="outline" points="${pts2str(S)}"/>`;
+  if (o.sideHi != null) g += lineEl(S[o.sideHi], S[(o.sideHi + 1) % n], "side-hi");
+  (o.ticks || []).forEach((k, j) => { if (k) g += ticks(S[j], S[(j + 1) % n], k); });
+  (o.sideLabels || []).forEach((t, j) => { if (t) g += sideLabel(S[j], S[(j + 1) % n], C0, t); });
+  if (labels) S.forEach((p, i) => { g += `<circle class="dot" cx="${f1(p.x)}" cy="${f1(p.y)}" r="4.5"/>` + text(add(p, mul(unit(sub(p, C0)), 21)), labels[i], "lbl vtx"); });
+  return { svg: svgWrap(W, H, g, o.cls || ""), S };
+}
+
+// Pergel çizimleri: çemberler, üçgen, noktalar ve uzunluk etiketleri
+function consFig({ circles = [], tri = null, points = [], segLabels = [], W = 400, H = 290, pad = 28, cls = "" }) {
+  const all = [...points.map(p => p.p), ...(tri || [])];
+  const { map, s } = fitTo(all.length ? all : [P(0, 0)], W, H, pad, circles.map(c => ({ x: c.c.x, y: c.c.y, r: c.r })));
+  let g = circles.map(c => { const m = map(c.c); return `<circle class="circ" cx="${f1(m.x)}" cy="${f1(m.y)}" r="${f1(c.r * s)}"/>`; }).join("");
+  let C0 = P(W / 2, H / 2);
+  if (tri) { const T = tri.map(map); C0 = centroid(T); g += `<polygon class="tri" points="${pts2str(T)}"/>`; }
+  segLabels.forEach(l => { g += sideLabel(map(l.a), map(l.b), C0, l.t); });
+  points.forEach(pt => {
+    const m = map(pt.p), dir = unit(sub(m, C0));
+    g += `<circle class="dot" cx="${f1(m.x)}" cy="${f1(m.y)}" r="5"/>`;
+    if (pt.name) g += text(add(m, mul(dir, 19)), pt.name, "lbl vtx");
+  });
+  return svgWrap(W, H, g, cls);
+}
+function twoCircles(rM, rO, d, o = {}) {
+  const M = P(0, 0), O = P(d, 0), X = intersect(rM, rO, d);
+  const points = [{ p: M, name: "M" }, { p: O, name: "O" }];
+  if (X) points.push({ p: X, name: "P" });
+  const seg = [];
+  if (o.d) seg.push({ a: M, b: O, t: `${d} cm` });
+  if (X && o.radii) seg.push({ a: M, b: X, t: `${rM} cm` }, { a: O, b: X, t: `${rO} cm` });
+  return consFig({ circles: [{ c: M, r: rM }, { c: O, r: rO }], tri: X ? [M, O, X] : null, points, segLabels: seg, W: o.W, H: o.H, pad: o.pad, cls: o.cls });
+}
+
+/* ---------- Sınıflandırma yardımcıları ---------- */
+const angleKind = a => a.some(x => x === 90) ? "dik" : a.some(x => x > 90) ? "genis" : "dar";
+function angleWhy(a) {
+  const k = angleKind(a);
+  if (k === "dik") return "Bir açısı 90° olduğu için dik açılı üçgendir.";
+  if (k === "genis") return `${Math.max(...a)}° açısı 90°'den büyük olduğu için geniş açılı üçgendir.`;
+  return "Üç açısı da 90°'den küçük olduğu için dar açılı üçgendir.";
+}
+function sideKind(s) {
+  const [a, b, c] = s;
+  if (a === b && b === c) return "esk";
+  return (a === b || b === c || a === c) ? "ikiz" : "cesit";
+}
+function sideWhy(s) {
+  const k = sideKind(s);
+  if (k === "esk") return `Üç kenarı da ${s[0]} cm. Üç kenarı eşit olduğu için eşkenar üçgendir.`;
+  if (k === "ikiz") { const e = s.find((v, i) => s.indexOf(v) !== i); return `İki kenarı eşit (${e} cm). İki kenarı eşit olduğu için ikizkenar üçgendir.`; }
+  return `Kenarları ${s.join(" cm, ")} cm. Üç kenarı da farklı olduğu için çeşitkenar üçgendir.`;
+}
+// Açı üçlüsü üretir: en az 20°, istenen türde
+function randAngles(kind) {
+  for (;;) {
+    let a, b, c;
+    if (kind === "dik") { a = rnd(22, 68); b = 90 - a; c = 90; }
+    else if (kind === "genis") { c = rnd(95, 140); a = rnd(20, 180 - c - 20); b = 180 - c - a; }
+    else { a = rnd(35, 85); b = rnd(35, 85); c = 180 - a - b; if (c < 30 || c >= 90) continue; }
+    if (Math.min(a, b, c) >= 20) return shuffle([a, b, c]);
+  }
+}
+// En büyük açı tepede (C), taban en uzun kenar olsun
+function placeAngles(arr) {
+  const idx = [0, 1, 2].sort((i, j) => arr[j] - arr[i]);
+  const order = Math.random() < .5 ? [idx[1], idx[2], idx[0]] : [idx[2], idx[1], idx[0]];
+  return order; // order[k] = arr içindeki indeks; k. köşeye yazılacak
+}
+
+/* ---------- Ortak cevap bileşenleri ---------- */
+function ask(r, h, sub) { r.prompt.innerHTML = `<h3>${h}</h3>${sub ? `<p class="sub">${sub}</p>` : ""}`; }
+
+function choices(r, opts, explain, cls = "") {
+  r.ans.innerHTML = `<div class="choices ${opts.length === 3 ? "stack" : ""} ${cls}">${opts.map((o, i) => `<button class="choice" type="button" data-i="${i}">${o.html}</button>`).join("")}</div>`;
+  const btns = $$(".choice", r.ans);
+  btns.forEach(b => b.addEventListener("click", () => {
+    const o = opts[+b.dataset.i];
+    btns.forEach((x, j) => { x.disabled = true; if (opts[j].ok) x.classList.add("right"); });
+    if (!o.ok) b.classList.add("wrong");
+    r.finish(o.ok, typeof explain === "function" ? explain(o) : explain);
+  }));
+}
+
+function numpad(r, answer, explain) {
+  let val = "", done = false;
+  r.ans.innerHTML = `<div class="numpad">
+    <div class="display" aria-live="polite"><span class="dv">?</span>°</div>
+    <div class="keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => `<button type="button" data-k="${k}">${k}</button>`).join("")}
+      <button type="button" data-k="del" aria-label="Sil">⌫</button><button type="button" data-k="0">0</button><button type="button" class="ok" data-k="ok">Kontrol et</button></div></div>`;
+  const disp = $(".display", r.ans), dv = $(".dv", r.ans), keys = $$(".keys button", r.ans);
+  const press = k => {
+    if (done) return;
+    if (k === "del") val = val.slice(0, -1);
+    else if (k === "ok") {
+      if (!val) return;
+      done = true; keys.forEach(b => b.disabled = true);
+      const ok = +val === answer;
+      disp.classList.add(ok ? "right" : "wrong");
+      r.finish(ok, explain(+val));
+      return;
+    } else if (val.length < 3) val = (val + k).replace(/^0+(?=\d)/, "");
+    dv.textContent = val || "?";
+  };
+  keys.forEach(b => b.addEventListener("click", () => press(b.dataset.k)));
+  cur.keyHandler = e => {
+    if (/^\d$/.test(e.key)) press(e.key);
+    else if (e.key === "Backspace") press("del");
+    else if (e.key === "Enter" && !(document.activeElement && document.activeElement.tagName === "BUTTON")) { e.preventDefault(); press("ok"); }
+  };
+}
+
+function sliderHTML(id, label, min, max, val) {
+  return `<label class="slider" for="${id}"><span>${label}</span><input type="range" id="${id}" min="${min}" max="${max}" step="1" value="${val}"><output id="${id}-o">${val} cm</output></label>`;
+}
+const angleCards = (vals) => `<div class="anglecards">${vals.map(v => v === "?" ? `<span class="q">?</span>` : `<span>${v}°</span>`).join("")}</div>`;
+
+/* =========================================================
+   1. ÇOKGENLER — Çokgen Avcısı
+   ========================================================= */
+const NON_POLY = {
+  acik: { svg: `<polyline points="22,82 30,20 98,24 96,86" style="fill:none;stroke:var(--ink);stroke-width:3.5;stroke-linejoin:round"/>`, why: "Açık uçlu şekil kapalı değildir. Çokgenler kapalı şekillerdir." },
+  egri: { svg: `<path class="shape" d="M18 84 L102 84 L102 46 Q60 -6 18 46 Z"/><path d="M18 84 L102 84 L102 46 Q60 -6 18 46 Z" style="fill:none;stroke:var(--ink);stroke-width:3.5;stroke-linejoin:round"/>`, why: "Bu şeklin bir kenarı eğridir. Çokgenin kenarları doğru parçalarıdır." },
+  cember: { svg: `<circle class="shape" cx="60" cy="50" r="38"/><circle cx="60" cy="50" r="38" style="fill:none;stroke:var(--ink);stroke-width:3.5"/>`, why: "Çember doğru parçalarından oluşmaz, bu yüzden çokgen değildir." }
+};
+function miniPoly(pts) { return `<polygon class="shape" points="${pts}"/><polygon points="${pts}" style="fill:none;stroke:var(--ink);stroke-width:3.5;stroke-linejoin:round"/>`; }
+const MINI_POLYS = [
+  miniPoly("60,14 106,86 14,86"),
+  miniPoly("18,26 96,14 106,80 30,88"),
+  miniPoly("60,10 104,42 87,90 33,90 16,42"),
+  miniPoly("36,12 84,12 108,50 84,88 36,88 12,50"),
+  miniPoly("20,20 100,20 100,84 20,84")
+];
+function linesFig() {
+  const A = P(115, 225), B = P(290, 225), C = P(185, 75);
+  let g = `<defs><marker id="arrowhead" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" style="fill:var(--ink)"/></marker></defs>`;
+  g += `<polygon class="shape" points="${pts2str([A, B, C])}"/>`;
+  [[A, B], [B, C], [C, A]].forEach(([p, q]) => { const u = unit(sub(q, p)); g += lineEl(sub(p, mul(u, 58)), add(q, mul(u, 58)), "line", `marker-start="url(#arrowhead)" marker-end="url(#arrowhead)"`); });
+  return svgWrap(400, 300, g);
+}
+function pickLabels(n) { return shuffle(LETTERS).slice(0, n).sort((a, b) => LETTERS.indexOf(a) - LETTERS.indexOf(b)); }
+function outsideLetter(labels) { return pick(LETTERS.filter(l => !labels.includes(l))); }
+function isCyclic(seq, n) {
+  const p = seq.indexOf(0);
+  let fw = true, bw = true;
+  for (let k = 0; k < n; k++) { if (seq[(p + k) % n] !== k) fw = false; if (seq[(p + k) % n] !== (n - k) % n) bw = false; }
+  return fw || bw;
+}
+
+const G1 = {
+  id: "cokgen", topic: "Çokgenler", name: "Çokgen Avcısı",
+  desc: "Kenar, köşe, iç açı ve dış açıyı bul, çokgenleri adlandır.",
+  icon: () => polyFig(regular(5), null, { W: 112, H: 80, pad: 8, marks: [{ i: 0, r: 13 }] }).svg,
+  rule: `<p>En az üç doğrunun ikişer ikişer ardışık kesişmesiyle elde edilen kapalı şekle <span class="term">çokgen</span> denir. Çokgenler kenar sayılarına göre adlandırılır: üçgen, dörtgen, beşgen, altıgen…</p>
+    <ul><li><b>Kenar:</b> Çokgeni oluşturan doğru parçalarının her biri, örneğin [AB].</li>
+    <li><b>Köşe:</b> Kenarların kesiştiği noktalar, örneğin A.</li>
+    <li><b>İç açı:</b> Kenarların çokgenin iç bölgesinde oluşturduğu açı.</li>
+    <li><b>Dış açı:</b> İç açının komşu bütünleri olan açı. Bir kenar uzatılınca oluşur.</li></ul>
+    <p>Bir çokgenin kenar, köşe ve iç açı sayıları birbirine eşittir. Çokgen, köşe harfleri sırayla okunarak adlandırılır: ABCD dörtgeni gibi.</p>`,
+  intro(el) {
+    const f = polyFig([P(0, 0), P(6, -0.4), P(6.8, 3.6), P(1.4, 4.2)], ["A", "B", "C", "D"], { sideHi: 0, marks: [{ i: 2, type: "ic" }, { i: 3, type: "dis", color: "var(--a3)" }] });
+    el.innerHTML = f.svg + `<ul class="legend"><li><i class="sw sw-side"></i>[AB] bir kenar</li><li><i class="sw sw-dot"></i>A, B, C, D köşe</li><li><i class="sw sw-ic"></i>C'deki iç açı</li><li><i class="sw sw-dis"></i>D'deki dış açı</li></ul>`;
+  },
+  plan() {
+    const types = shuffle(["kenarSay", "koseSay", "aciSay", "isim", "kenarHangi", "koseDegil", "icDis", "icDis", "cokgenMi", "adlandir"]);
+    const ns = shuffle([3, 4, 5, 6, 7, 8, 4, 5, 6, 5]);
+    return types.map((t, i) => ({ t, n: t === "adlandir" ? Math.max(4, ns[i]) : ns[i] }));
+  },
+  round(q, r) {
+    const n = q.n, L = pickLabels(n), pts = makePolygon(n), name = POLY[n];
+    const fig = (o = {}) => { r.fig.innerHTML = polyFig(pts, L, o).svg; };
+    const edge = i => `[${L[i]}${L[(i + 1) % n]}]`;
+    switch (q.t) {
+      case "kenarSay": case "koseSay": case "aciSay": {
+        const word = { kenarSay: "kenarı", koseSay: "köşesi", aciSay: "iç açısı" }[q.t];
+        fig();
+        ask(r, `Bu çokgenin kaç ${word} var?`);
+        const opts = shuffle([n - 2, n - 1, n + 1, n + 2, n + 3].filter(v => v >= 3)).slice(0, 3).concat(n).sort((a, b) => a - b);
+        choices(r, opts.map(v => ({ html: String(v), ok: v === n })),
+          `Bu bir ${lower(name)}: ${n} kenarı, ${n} köşesi ve ${n} iç açısı var. Çokgenlerde kenar, köşe ve iç açı sayıları birbirine eşittir.`);
+        break;
+      }
+      case "isim": {
+        fig();
+        ask(r, "Bu çokgenin adı nedir?", "Kenarlarını say, sonra adını seç.");
+        const others = shuffle(Object.keys(POLY).map(Number).filter(k => k !== n)).slice(0, 3);
+        choices(r, shuffle([n, ...others]).map(k => ({ html: POLY[k], ok: k === n })),
+          `Kenar sayısı ${n}. ${n} kenarlı çokgene ${lower(name)} denir.`);
+        break;
+      }
+      case "kenarHangi": {
+        fig();
+        const i = rnd(0, n - 1), right = edge(i);
+        const diags = [];
+        for (let a = 0; a < n; a++) for (let b = a + 2; b < n; b++) if (!(a === 0 && b === n - 1)) diags.push(`[${L[a]}${L[b]}]`);
+        const wrong = shuffle(diags).slice(0, 3);
+        while (wrong.length < 3) { const w = `[${pick(L)}${outsideLetter(L)}]`; if (!wrong.includes(w)) wrong.push(w); }
+        ask(r, "Hangisi bu çokgenin bir kenarıdır?");
+        const d = wrong.find(w => diags.includes(w));
+        choices(r, shuffle([right, ...wrong]).map(s => ({ html: s, ok: s === right })),
+          `Kenar, ardışık iki köşeyi birleştirir: ${right}.` + (d ? ` ${d} ise ardışık olmayan iki köşeyi birleştirir, o bir köşegendir.` : " Diğer seçeneklerde çokgende olmayan bir harf var."));
+        break;
+      }
+      case "koseDegil": {
+        fig();
+        const z = outsideLetter(L), some = shuffle(L).slice(0, 3);
+        ask(r, "Hangisi bu çokgenin köşelerinden biri değildir?");
+        choices(r, shuffle([z, ...some]).map(s => ({ html: s, ok: s === z })),
+          `Bu çokgenin köşeleri ${L.join(", ")}. ${z} noktası çokgende yok.`);
+        break;
+      }
+      case "icDis": {
+        const type = Math.random() < .5 ? "ic" : "dis", i = rnd(0, n - 1);
+        fig({ marks: [{ i, type, r: 30 }] });
+        ask(r, `${L[i]} köşesinde işaretli açı hangisidir?`);
+        choices(r, [{ html: "İç açı", ok: type === "ic" }, { html: "Dış açı", ok: type === "dis" }],
+          type === "ic" ? "İşaretli açı iki kenarın arasında, çokgenin içinde kalıyor. Bu bir iç açıdır."
+            : "İşaretli açı, bir kenarın uzantısı (kesikli çizgi) ile komşu kenar arasında. İç açının komşu bütünleri olan bu açıya dış açı denir.");
+        break;
+      }
+      case "cokgenMi": {
+        r.fig.innerHTML = linesFig() + `<p class="caption">Üç doğru ikişer ikişer kesişince <b>kapalı</b> bir şekil, yani üçgen oluşur.</p>`;
+        const odd = pick(Object.keys(NON_POLY));
+        const opts = shuffle([{ html: `<svg viewBox="0 0 120 100">${NON_POLY[odd].svg}</svg>`, ok: true }, ...shuffle(MINI_POLYS).slice(0, 3).map(s => ({ html: `<svg viewBox="0 0 120 100">${s}</svg>`, ok: false }))]);
+        ask(r, "Hangisi çokgen değildir?");
+        choices(r, opts, NON_POLY[odd].why + " Diğer üç şekil doğru parçalarından oluşan kapalı şekillerdir.");
+        break;
+      }
+      case "adlandir": {
+        fig();
+        const s = rnd(0, n - 1), dir = Math.random() < .5 ? 1 : -1;
+        const right = Array.from({ length: n }, (_, k) => L[((s + dir * k) % n + n) % n]).join("");
+        const wrong = new Set();
+        while (wrong.size < 3) {
+          const perm = shuffle([...Array(n).keys()]);
+          if (!isCyclic(perm, n)) wrong.add(perm.map(k => L[k]).join(""));
+        }
+        ask(r, "Bu çokgen nasıl adlandırılır?", "Köşe harflerini çevre boyunca sırayla oku.");
+        choices(r, shuffle([right, ...wrong]).map(w => ({ html: w, ok: w === right })),
+          `Köşeler çokgenin çevresi boyunca sırayla okunur. ${right} doğru bir adlandırmadır; başka bir köşeden başlayıp yine sırayla da okuyabilirsin. Diğer seçeneklerde köşeler sırayla okunmuyor.`);
+        break;
+      }
+    }
+  }
+};
+
+/* =========================================================
+   2. DÜZGÜN ÇOKGEN VE KÖŞEGEN — Köşegen Ustası
+   ========================================================= */
+const DRAW_SHAPES = [
+  { name: "Üçgen", pts: regular(3) },
+  { name: "Kare", pts: regular(4) },
+  { name: "Dörtgen", pts: [P(0, 0), P(5, -1), P(6.5, 2.6), P(1.2, 3.6)] },
+  { name: "Yamuk", pts: [P(0, 0), P(6, 0), P(4.4, 3), P(1.6, 3)] },
+  { name: "Düzgün beşgen", pts: regular(5) },
+  { name: "Beşgen", pts: [P(0, 0), P(4, -0.6), P(5.6, 2.4), P(2.6, 4.6), P(-0.8, 2.8)] },
+  { name: "Düzgün altıgen", pts: regular(6) }
+];
+const DUZ = [
+  { name: "Kare", reg: true, pts: regular(4, 4), sides: Array(4).fill("4 cm"), angles: Array(4).fill(""), ex: "Dört kenarı da 4 cm ve dört açısı da 90°. Kare, düzgün bir dörtgendir." },
+  { name: "Eşkenar üçgen", reg: true, pts: regular(3, 5), sides: Array(3).fill("5 cm"), angles: Array(3).fill("60°"), ex: "Üç kenarı da 5 cm, üç açısı da 60°. Eşkenar üçgen düzgün bir üçgendir." },
+  { name: "Düzgün beşgen", reg: true, pts: regular(5, 3), sides: Array(5).fill("3 cm"), angles: Array(5).fill("108°"), ex: "Beş kenarı da 3 cm, beş açısı da 108°. Kenarları ve açıları eşit olduğu için düzgün beşgendir." },
+  { name: "Düzgün altıgen", reg: true, pts: regular(6, 2), sides: Array(6).fill("2 cm"), angles: Array(6).fill("120°"), ex: "Altı kenarı da 2 cm, altı açısı da 120°. Kenarları ve açıları eşit olduğu için düzgün altıgendir." },
+  { name: "Dikdörtgen", reg: false, pts: [P(0, 0), P(6, 0), P(6, 3), P(0, 3)], sides: ["6 cm", "3 cm", "6 cm", "3 cm"], angles: Array(4).fill(""), ex: "Dört açısı da 90° ama kenarları eşit değil (6 cm ve 3 cm). Düzgün çokgende hem kenarlar hem açılar eşit olmalı." },
+  { name: "Eşkenar dörtgen", reg: false, pts: [P(0, 0), P(4, 0), P(6, 3.464), P(2, 3.464)], sides: Array(4).fill("4 cm"), angles: ["60°", "120°", "60°", "120°"], ex: "Dört kenarı da 4 cm ama açıları eşit değil (60° ve 120°). Bu yüzden düzgün çokgen değildir." },
+  { name: "İkizkenar üçgen", reg: false, pts: triFromSides(5, 5, 6), sides: ["6 cm", "5 cm", "5 cm"], angles: null, ex: "İki kenarı 5 cm, bir kenarı 6 cm. Kenarları eşit olmadığı için düzgün çokgen değildir." },
+  { name: "Beşgen", reg: false, pts: [P(0, 0), P(6, 0), P(6, 4), P(3, 8), P(0, 4)], sides: ["6 cm", "4 cm", "5 cm", "5 cm", "4 cm"], angles: null, ex: "Kenar uzunlukları farklı (6 cm, 5 cm ve 4 cm). Bu yüzden düzgün çokgen değildir." }
+];
+
+function drawRound(shape, r) {
+  const n = shape.pts.length, L = "ABCDEF".slice(0, n).split(""), total = n * (n - 3) / 2;
+  const { map } = fitTo(shape.pts, 400, 300, 48);
+  const S = shape.pts.map(map), C0 = centroid(S);
+  let g = `<polygon class="shape" points="${pts2str(S)}"/><g class="diags"></g><g class="flash"></g><polygon class="outline" points="${pts2str(S)}"/>`;
+  S.forEach((p, i) => {
+    g += text(add(p, mul(unit(sub(p, C0)), 30)), L[i], "lbl vtx");
+    g += `<g class="vh" data-i="${i}" tabindex="0" role="button" aria-label="${L[i]} köşesi"><circle class="hit" cx="${f1(p.x)}" cy="${f1(p.y)}" r="24"/><circle class="dotv" cx="${f1(p.x)}" cy="${f1(p.y)}" r="9"/></g>`;
+  });
+  r.fig.innerHTML = svgWrap(400, 300, g);
+  ask(r, `${shape.name}: tüm köşegenleri çiz.`, "Bir köşeye, sonra ardışık olmayan başka bir köşeye dokun. Hepsini çizdiğinde oyun kendiliğinden devam eder. Çizecek köşegen kalmadığını düşünüyorsan “Bitirdim”e bas.");
+  r.ans.innerHTML = `<p class="counter">Çizilen köşegen: <span class="cnt">0</span></p><p class="status" aria-live="polite">Bir köşe seç.</p><button class="btn primary" type="button">Bitirdim</button>`;
+  const dg = $(".diags", r.fig), fl = $(".flash", r.fig), st = $(".status", r.ans), cnt = $(".cnt", r.ans), vh = $$(".vh", r.fig);
+  const drawn = new Set();
+  let sel = -1, over = false;
+  const say = (msg, warn) => { st.textContent = msg; st.classList.toggle("warn", !!warn); };
+  const key = (a, b) => `${Math.min(a, b)}-${Math.max(a, b)}`;
+  const doneText = () => total === 0
+    ? "Üçgende köşegen yoktur: her köşe, diğer iki köşeye zaten kenarla bağlıdır."
+    : `${shape.name}: her köşeden ${n - 3} köşegen çıkar, toplam ${total} köşegen vardır.`;
+  function tap(i) {
+    if (over) return;
+    if (sel < 0) { sel = i; vh[i].classList.add("sel"); say(`${L[i]} seçildi. Şimdi ardışık olmayan bir köşe seç.`); return; }
+    const a = sel; vh[a].classList.remove("sel"); sel = -1;
+    if (a === i) { say("Seçim kaldırıldı."); return; }
+    if ((a + 1) % n === i || (i + 1) % n === a) {
+      fl.insertAdjacentHTML("beforeend", lineEl(S[a], S[i], "edge-flash"));
+      say(`[${L[a]}${L[i]}] bir kenar! Köşegen, ardışık olmayan iki köşeyi birleştirir.`, true);
+      return;
+    }
+    const k = key(a, i);
+    if (drawn.has(k)) { say(`[${L[a]}${L[i]}] köşegenini zaten çizdin.`); return; }
+    drawn.add(k);
+    dg.insertAdjacentHTML("beforeend", lineEl(S[a], S[i], "diag", `pathLength="1"`));
+    cnt.textContent = drawn.size;
+    say(`[${L[a]}${L[i]}] köşegenini çizdin.`);
+    if (drawn.size === total) { over = true; r.finish(true, doneText()); }
+  }
+  vh.forEach((el, i) => {
+    el.addEventListener("click", () => tap(i));
+    el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tap(i); } });
+  });
+  $(".btn", r.ans).addEventListener("click", e => {
+    if (over) return;
+    over = true; e.currentTarget.disabled = true;
+    if (drawn.size === total) { r.finish(true, doneText()); return; }
+    for (let a = 0; a < n; a++) for (let b = a + 2; b < n; b++) {
+      if ((a === 0 && b === n - 1) || drawn.has(key(a, b))) continue;
+      dg.insertAdjacentHTML("beforeend", lineEl(S[a], S[b], "diag missing"));
+    }
+    r.finish(false, `${total - drawn.size} köşegen eksik kaldı (mavi kesikli çizgiler). ${doneText()}`);
+  });
+}
+
+const G2 = {
+  id: "kosegen", topic: "Düzgün çokgen ve köşegen", name: "Köşegen Ustası",
+  desc: "Düzgün çokgenleri tanı, köşegenleri kendin çiz.",
+  icon: () => polyFig(regular(6), null, { W: 112, H: 80, pad: 8, diags: [[3, 5], [3, 0], [3, 1]] }).svg,
+  rule: `<p>Bütün kenar uzunlukları ve iç açılarının ölçüleri eşit olan çokgene <span class="term">düzgün çokgen</span> denir. Kare, eşkenar üçgen, düzgün beşgen ve düzgün altıgen birer düzgün çokgendir.</p>
+    <ul><li>Dikdörtgenin açıları eşittir ama kenarları eşit değildir: düzgün çokgen değildir.</li>
+    <li>Eşkenar dörtgenin kenarları eşittir ama açıları eşit değildir: düzgün çokgen değildir.</li></ul>
+    <p>Çokgenlerde ardışık olmayan iki köşeyi birleştiren doğru parçasına <span class="term">köşegen</span> denir. Üçgenin köşegeni yoktur.</p>
+    <p class="howto">Oyunda köşegen çizmek için önce bir köşeye, sonra ardışık olmayan başka bir köşeye dokun.</p>`,
+  intro(el) {
+    const f = polyFig(regular(6), ["C", "D", "E", "F", "A", "B"], { diags: [[3, 5], [3, 0], [3, 1]] });
+    el.innerHTML = f.svg + `<p class="caption">[FB], [FC] ve [FD] birer köşegendir. [FA] ve [FE] ise kenardır.</p>`;
+  },
+  plan() {
+    const draws = shuffle(DRAW_SHAPES).slice(0, 6);
+    const duz = shuffle([...shuffle(DUZ.filter(s => s.reg)).slice(0, 2), ...shuffle(DUZ.filter(s => !s.reg)).slice(0, 2)]);
+    let a = 0, b = 0;
+    return ["ciz", "duz", "ciz", "ciz", "duz", "ciz", "duz", "ciz", "duz", "ciz"].map(t => t === "ciz" ? { t, s: draws[a++] } : { t, s: duz[b++] });
+  },
+  round(q, r) {
+    if (q.t === "ciz") return drawRound(q.s, r);
+    const s = q.s;
+    const marks = s.angles ? s.angles.map((lab, i) => ({ i, label: lab || null, color: "var(--mark)", r: 22 })) : [];
+    r.fig.innerHTML = polyFig(s.pts, null, { sideLabels: s.sides, marks, pad: 50 }).svg;
+    ask(r, "Bu çokgen düzgün çokgen midir?", "Kenar uzunluklarına ve açılara bak. Köşedeki küçük kare 90° demektir.");
+    choices(r, [{ html: "Evet, düzgün", ok: s.reg }, { html: "Hayır, düzgün değil", ok: !s.reg }], `${s.name}. ${s.ex}`);
+  }
+};
+
+/* =========================================================
+   3. AÇILARINA VE KENARLARINA GÖRE ÜÇGENLER — Üçgen Dedektifi
+   ========================================================= */
+function triByAngles(vals, o = {}) {
+  const order = placeAngles(vals);
+  const A = order.map(k => vals[k]);
+  const pts = triFromAngles(A[0], A[1], A[2]);
+  const marks = order.map((k, i) => ({ i, label: o.labels ? o.labels[k] : `${vals[k]}°`, color: o.colors ? o.colors[k] : "var(--mark)", cls: o.labels && o.labels[k] === "?" ? "lbl q" : undefined, r: 26 }));
+  let tk = null;
+  if (o.ticks) {
+    // kenar j (j -> j+1), karşısındaki köşe (j+2)%3
+    tk = [0, 1, 2].map(j => { const opp = A[(j + 2) % 3]; return A.filter(v => v === opp).length > 1 ? 1 : 0; });
+  }
+  return polyFig(pts, null, { marks, ticks: tk, pad: 52 }).svg;
+}
+function triBySides(s) {
+  const sh = shuffle(s); // sh[0]=a=|BC|, sh[1]=b=|CA|, sh[2]=c=|AB|
+  const base = Math.max(...sh);
+  const arr = sh.slice(); const bi = arr.indexOf(base); arr.splice(bi, 1);
+  const [a, b] = Math.random() < .5 ? arr : arr.reverse();
+  const pts = triFromSides(a, b, base);
+  return polyFig(pts, null, { sideLabels: [`${base} cm`, `${a} cm`, `${b} cm`], pad: 50 }).svg;
+}
+function randSides(kind) {
+  for (;;) {
+    if (kind === "esk") { const s = rnd(3, 9); return [s, s, s]; }
+    if (kind === "ikiz") { const s = rnd(4, 9), b = rnd(Math.max(2, s - 3), Math.min(2 * s - 1, s + 4)); if (b !== s) return shuffle([s, s, b]); continue; }
+    const a = rnd(3, 10), b = rnd(3, 10), c = rnd(3, 10);
+    const m = Math.max(a, b, c);
+    if (a !== b && b !== c && a !== c && a + b + c - m > m + 1) return [a, b, c];
+  }
+}
+const COMBOS = [
+  { s: "esk", a: "dar", v: () => [60, 60, 60] },
+  { s: "ikiz", a: "dik", v: () => [45, 45, 90] },
+  { s: "ikiz", a: "genis", v: () => pick([[30, 30, 120], [35, 35, 110], [25, 25, 130]]) },
+  { s: "ikiz", a: "dar", v: () => pick([[70, 70, 40], [50, 50, 80], [65, 65, 50]]) },
+  { s: "cesit", a: "dik", v: () => { const a = pick([25, 30, 35, 55, 60, 65]); return [a, 90 - a, 90]; } },
+  { s: "cesit", a: "genis", v: () => { for (;;) { const v = randAngles("genis"); if (new Set(v).size === 3) return v; } } },
+  { s: "cesit", a: "dar", v: () => { for (;;) { const v = randAngles("dar"); if (new Set(v).size === 3 && Math.max(...v) - Math.min(...v) > 12) return v; } } }
+];
+function pairChoices(r, s, a, explain) {
+  r.ans.innerHTML = `<div class="seg"><span class="seg-title">Kenarlarına göre</span><div class="choices" data-g="s">${Object.keys(SK).map(k => `<button class="choice" type="button" data-k="${k}">${SK[k]}</button>`).join("")}</div></div>
+    <div class="seg"><span class="seg-title">Açılarına göre</span><div class="choices" data-g="a">${Object.keys(AK).map(k => `<button class="choice" type="button" data-k="${k}">${AK[k]}</button>`).join("")}</div></div>
+    <button class="btn primary" type="button" disabled>Kontrol et</button>`;
+  const picked = { s: null, a: null }, btn = $(".btn", r.ans);
+  $$(".choices", r.ans).forEach(grp => {
+    const g = grp.dataset.g;
+    $$(".choice", grp).forEach(b => b.addEventListener("click", () => {
+      $$(".choice", grp).forEach(x => x.classList.remove("picked"));
+      b.classList.add("picked"); picked[g] = b.dataset.k;
+      btn.disabled = !(picked.s && picked.a);
+    }));
+  });
+  btn.addEventListener("click", () => {
+    btn.disabled = true;
+    const want = { s, a };
+    $$(".choices", r.ans).forEach(grp => {
+      const g = grp.dataset.g;
+      $$(".choice", grp).forEach(b => {
+        b.disabled = true; b.classList.remove("picked");
+        if (b.dataset.k === want[g]) b.classList.add("right");
+        else if (b.dataset.k === picked[g]) b.classList.add("wrong");
+      });
+    });
+    r.finish(picked.s === s && picked.a === a, explain);
+  });
+}
+
+const G3 = {
+  id: "siniflandir", topic: "Açılarına ve kenarlarına göre üçgenler", name: "Üçgen Dedektifi",
+  desc: "Üçgenleri kenarlarına ve açılarına göre sınıflandır.",
+  icon: () => polyFig(triFromAngles(90, 35, 55), null, { W: 112, H: 80, pad: 8, marks: [{ i: 0, r: 13 }], ticks: [0, 0, 0] }).svg,
+  rule: `<p><b>Kenarlarına göre</b></p>
+    <ul><li>Üç kenar uzunluğu birbirinden farklı: <span class="term">çeşitkenar üçgen</span></li>
+    <li>İki kenar uzunluğu birbirine eşit: <span class="term">ikizkenar üçgen</span></li>
+    <li>Üç kenar uzunluğu birbirine eşit: <span class="term">eşkenar üçgen</span></li></ul>
+    <p><b>Açılarına göre</b></p>
+    <ul><li>Bir açısının ölçüsü 90°: <span class="term">dik açılı üçgen</span></li>
+    <li>Tüm iç açıları 90°'den küçük: <span class="term">dar açılı üçgen</span></li>
+    <li>Bir iç açısı 90°'den büyük: <span class="term">geniş açılı üçgen</span></li></ul>
+    <p>Aynı çizgiyle işaretlenmiş kenarlar eşit uzunluktadır.</p>`,
+  intro(el) {
+    const mini = (svg, cap) => `<div class="mini">${svg}<span>${cap}</span></div>`;
+    const o = { W: 170, H: 120, pad: 26, cls: "mini-fig" };
+    el.innerHTML = `<div class="minis">
+      ${mini(polyFig(triFromSides(2, 5, 4), null, { ...o, sideLabels: ["4 cm", "2 cm", "5 cm"] }).svg, "Çeşitkenar")}
+      ${mini(polyFig(triFromSides(5, 5, 7), null, { ...o, sideLabels: ["7 cm", "5 cm", "5 cm"] }).svg, "İkizkenar")}
+      ${mini(polyFig(triFromSides(4, 4, 4), null, { ...o, sideLabels: ["4 cm", "4 cm", "4 cm"] }).svg, "Eşkenar")}
+      ${mini(polyFig(triFromAngles(90, 35, 55), null, { ...o, marks: [{ i: 0, r: 16 }] }).svg, "Dik açılı")}
+      ${mini(polyFig(triFromAngles(60, 55, 65), null, { ...o, marks: [0, 1, 2].map(i => ({ i, r: 14 })) }).svg, "Dar açılı")}
+      ${mini(polyFig(triFromAngles(25, 30, 125), null, { ...o, marks: [{ i: 2, r: 14 }] }).svg, "Geniş açılı")}
+    </div>`;
+  },
+  plan() {
+    const aKinds = shuffle(["dar", "dik", "genis", "dar", "genis", "dik"]);
+    const sKinds = shuffle(["cesit", "ikiz", "esk"]);
+    const combos = shuffle(COMBOS).slice(0, 3);
+    const types = shuffle(["aciMetin", "aciMetin", "kenar", "kenar", "kenar", "aciCizim", "aciCizim", "ikili", "ikili", "ikili"]);
+    let ai = 0, si = 0, ci = 0;
+    return types.map(t => t === "kenar" ? { t, k: sKinds[si++] } : t === "ikili" ? { t, c: combos[ci++] } : { t, k: aKinds[ai++] });
+  },
+  round(q, r) {
+    const angleOpts = (ok) => Object.keys(AK).map(k => ({ html: `${AK[k]} üçgen`, ok: k === ok }));
+    if (q.t === "aciMetin") {
+      const v = randAngles(q.k);
+      r.fig.innerHTML = angleCards(v) + `<p class="caption">Bir üçgenin iç açılarının ölçüleri</p>`;
+      ask(r, "Bu üçgen açılarına göre hangi çeşittir?");
+      choices(r, angleOpts(q.k), angleWhy(v));
+    } else if (q.t === "aciCizim") {
+      const v = randAngles(q.k);
+      r.fig.innerHTML = triByAngles(v);
+      ask(r, "Bu üçgen açılarına göre hangi çeşittir?");
+      choices(r, angleOpts(q.k), angleWhy(v));
+    } else if (q.t === "kenar") {
+      const s = randSides(q.k);
+      r.fig.innerHTML = triBySides(s);
+      ask(r, "Bu üçgen kenarlarına göre hangi çeşittir?");
+      choices(r, Object.keys(SK).map(k => ({ html: `${SK[k]} üçgen`, ok: k === q.k })), sideWhy(s));
+    } else {
+      const c = q.c, v = c.v();
+      r.fig.innerHTML = triByAngles(v, { ticks: true });
+      ask(r, "Bu üçgeni iki yönden sınıflandır.", "Aynı çizgiyle işaretlenmiş kenarlar eşit uzunluktadır.");
+      const eq = { esk: "Üç kenarı da işaretli ve eşit: eşkenar.", ikiz: "İki kenarı aynı çizgiyle işaretli, yani eşit: ikizkenar.", cesit: "Hiçbir kenarı eşit değil: çeşitkenar." }[c.s];
+      pairChoices(r, c.s, c.a, `${eq} ${angleWhy(v)} Bu üçgen, ${lower(AK[c.a])} ${lower(SK[c.s])} üçgendir.`);
+    }
+  }
+};
+
+/* =========================================================
+   4. ÜÇGENİN İÇ AÇILARI — Kayıp Açı
+   ========================================================= */
+function angleLab(el) {
+  el.innerHTML = `<p class="lab-hint">Köşelerdeki mavi noktaları sürükle. Açılar değişir ama toplamları hep 180° kalır.</p>
+    <svg class="fig lab-tri" viewBox="0 0 400 250"><g class="ls"></g><g class="lh"></g></svg>
+    <svg class="fig" viewBox="0 0 400 132" aria-hidden="true"><g class="ll"></g></svg>
+    <p class="sum" aria-live="polite"></p>`;
+  const svg = $(".lab-tri", el), shapes = $(".ls", el), hg = $(".lh", el), line = $(".ll", el), sum = $(".sum", el);
+  const V = [P(60, 215), P(345, 215), P(150, 45)], COLS = ["var(--a1)", "var(--a2)", "var(--a3)"];
+  hg.innerHTML = V.map((p, i) => `<circle class="handle" r="13" tabindex="0" role="button" aria-label="${"ABC"[i]} köşesini taşı (ok tuşlarıyla)"/>`).join("");
+  const hs = [...hg.children];
+  const angleAt = i => { const a = V[i], u = sub(V[(i + 1) % 3], a), w = sub(V[(i + 2) % 3], a); return deg(Math.acos(Math.max(-1, Math.min(1, (u.x * w.x + u.y * w.y) / (len(u) * len(w)))))); };
+  function render() {
+    const A = Math.round(angleAt(0)), B = Math.round(angleAt(1)), vals = [A, B, 180 - A - B];
+    let g = `<polygon class="shape" points="${pts2str(V)}"/>`;
+    vals.forEach((v, i) => { g += angleMark(V[i], V[(i + 1) % 3], V[(i + 2) % 3], 30, COLS[i], `${v}°`, { noRight: true }); });
+    shapes.innerHTML = g + `<polygon class="outline" points="${pts2str(V)}"/>`;
+    hs.forEach((h, i) => { h.setAttribute("cx", f1(V[i].x)); h.setAttribute("cy", f1(V[i].y)); });
+    const c = P(200, 118), R = 98;
+    let t = Math.PI, l = lineEl(P(20, 118), P(380, 118), "base");
+    vals.forEach((v, i) => { const t2 = t + rad(v); l += sector(c, R, t, t2, COLS[i]); const tm = (t + t2) / 2; if (v >= 14) l += text(P(c.x + R * .64 * Math.cos(tm), c.y + R * .64 * Math.sin(tm)), `${v}°`, "lbl ang"); t = t2; });
+    line.innerHTML = l + `<circle class="dot" cx="200" cy="118" r="4"/>`;
+    sum.innerHTML = vals.map((v, i) => `<span style="color:${COLS[i]}">${v}°</span>`).join(" + ") + " = 180°";
+  }
+  function tryMove(i, p) {
+    const old = V[i];
+    V[i] = P(Math.min(382, Math.max(18, p.x)), Math.min(234, Math.max(16, p.y)));
+    if ([0, 1, 2].some(k => angleAt(k) < 12)) { V[i] = old; return; }
+    render();
+  }
+  const toSvg = e => { const m = svg.getScreenCTM(); if (!m) return null; const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const q = pt.matrixTransform(m.inverse()); return P(q.x, q.y); };
+  let drag = -1;
+  hs.forEach((h, i) => {
+    h.addEventListener("pointerdown", e => { drag = i; try { h.setPointerCapture(e.pointerId); } catch (err) { /* yoksay */ } e.preventDefault(); });
+    h.addEventListener("keydown", e => { const d = { ArrowLeft: [-6, 0], ArrowRight: [6, 0], ArrowUp: [0, -6], ArrowDown: [0, 6] }[e.key]; if (d) { e.preventDefault(); tryMove(i, P(V[i].x + d[0], V[i].y + d[1])); } });
+  });
+  svg.addEventListener("pointermove", e => { if (drag < 0) return; const p = toSvg(e); if (p) tryMove(drag, p); });
+  ["pointerup", "pointercancel", "lostpointercapture"].forEach(ev => svg.addEventListener(ev, () => { drag = -1; }));
+  render();
+}
+function anyTriangle() {
+  for (;;) { const a = rnd(25, 110), b = rnd(25, 180 - a - 25), c = 180 - a - b; if (c >= 25) return shuffle([a, b, c]); }
+}
+
+const G4 = {
+  id: "aci", topic: "Üçgenin iç açıları", name: "Kayıp Açı",
+  desc: "İç açılar toplamı 180°. Eksik açıyı bul, üçgen olur mu karar ver.",
+  icon: () => polyFig(triFromAngles(60, 50, 70), null, { W: 112, H: 80, pad: 8, marks: [{ i: 0, r: 14, color: "var(--a1)" }, { i: 1, r: 14, color: "var(--a2)" }, { i: 2, r: 14, color: "var(--a3)" }] }).svg,
+  rule: `<p>Bir üçgenin köşelerinden kesilen üç parça, aralarında boşluk kalmadan ve üst üste gelmeden yan yana konulursa bir <span class="term">doğru açı</span> oluşur. Bu nedenle bir üçgenin iç açıları toplamı <span class="term">180°</span>dir.</p>
+    <p class="howto">Eksik açı = 180° − (bilinen iki açının toplamı)<br>Örnek: 40° + 75° = 115°, 180° − 115° = 65°</p>`,
+  intro: angleLab,
+  plan() { return shuffle(["cizim", "cizim", "cizim", "cizim", "metin", "metin", "olurMu", "olurMu", "dik", "dik"]).map(t => ({ t, valid: Math.random() < .5 })); },
+  round(q, r) {
+    const steps = (a, b) => `${a}° + ${b}° = ${a + b}°. 180° − ${a + b}° = ${180 - a - b}°.`;
+    if (q.t === "cizim") {
+      const v = anyTriangle(), u = rnd(0, 2), known = v.filter((_, i) => i !== u);
+      r.fig.innerHTML = triByAngles(v, { labels: v.map((x, i) => i === u ? "?" : `${x}°`), colors: v.map((_, i) => i === u ? "var(--mark)" : "var(--blue)") });
+      ask(r, "Verilmeyen açının ölçüsü kaç derecedir?", "Rakamlara dokun ya da klavyeden yaz.");
+      numpad(r, v[u], () => steps(known[0], known[1]));
+    } else if (q.t === "metin") {
+      const v = anyTriangle();
+      r.fig.innerHTML = angleCards([v[0], v[1], "?"]) + `<p class="caption">Bir üçgenin iki iç açısı verildi.</p>`;
+      ask(r, `Bir üçgenin iki iç açısı ${v[0]}° ve ${v[1]}°. Üçüncü iç açı kaç derecedir?`);
+      numpad(r, v[2], () => steps(v[0], v[1]));
+    } else if (q.t === "dik") {
+      const a = rnd(20, 70), u = Math.random() < .5 ? 1 : 2;
+      const pts = triFromAngles(90, a, 90 - a), vals = [90, a, 90 - a];
+      const marks = [{ i: 0, r: 26, color: "var(--blue)" }, { i: 1, r: 26, label: u === 1 ? "?" : `${a}°`, color: u === 1 ? "var(--mark)" : "var(--blue)", cls: u === 1 ? "lbl q" : undefined }, { i: 2, r: 26, label: u === 2 ? "?" : `${90 - a}°`, color: u === 2 ? "var(--mark)" : "var(--blue)", cls: u === 2 ? "lbl q" : undefined }];
+      r.fig.innerHTML = polyFig(pts, null, { marks, pad: 52 }).svg;
+      const k = vals[3 - u];
+      ask(r, "Bu dik üçgende verilmeyen açı kaç derecedir?", "Köşedeki küçük kare, o açının 90° olduğunu gösterir.");
+      numpad(r, vals[u], () => `Dik açı 90°. ${steps(90, k)}`);
+    } else {
+      let v = anyTriangle();
+      if (!q.valid) { const i = rnd(0, 2), d = pick([-30, -20, -10, 10, 20, 30]); v = v.slice(); v[i] = Math.max(10, v[i] + d); if (v[0] + v[1] + v[2] === 180) v[i] += 10; }
+      const s = v[0] + v[1] + v[2];
+      r.fig.innerHTML = angleCards(v) + `<p class="caption">Üç açının ölçüsü</p>`;
+      ask(r, "Bu açılarla bir üçgen oluşur mu?", "Üçgenin iç açıları toplamını hatırla.");
+      choices(r, [{ html: "Evet, oluşur", ok: s === 180 }, { html: "Hayır, oluşmaz", ok: s !== 180 }],
+        `${v.join("° + ")}° = ${s}°. ` + (s === 180 ? "Toplam 180° olduğu için bu açılarla üçgen oluşur." : "Üçgenin iç açıları toplamı 180° olmalı, bu yüzden üçgen oluşmaz."));
+    }
+  }
+};
+
+/* =========================================================
+   5. ÇEMBER KULLANARAK ÜÇGEN ELDE ETME — Pergel Atölyesi
+   ========================================================= */
+const sideNames = s => SK[sideKind(s)];
+function circleReadout(rM, rO, d) {
+  const X = intersect(rM, rO, d);
+  if (!X) return { X, html: "Çemberler kesişmiyor ya da yalnızca bir noktada değiyor. Üçgen oluşmaz." };
+  return { X, html: `|MP| = r<sub>M</sub> = ${rM} cm · |OP| = r<sub>O</sub> = ${rO} cm · |MO| = ${d} cm` };
+}
+function circleLab(el) {
+  el.innerHTML = `<div class="chips">
+      <button class="chip" type="button" data-p="5,5,3">Özdeş çemberler</button>
+      <button class="chip" type="button" data-p="5,5,5">Birbirinin merkezinden geçen</button>
+      <button class="chip" type="button" data-p="6,3,6">Biri diğerinin merkezinden geçen</button>
+      <button class="chip" type="button" data-p="6,4,5">Farklı büyüklükte</button></div>
+    <div class="lf" style="width:100%"></div>
+    <div class="sliders">${sliderHTML("labM", "r<sub>M</sub>", 1, 10, 5)}${sliderHTML("labO", "r<sub>O</sub>", 1, 10, 5)}${sliderHTML("labD", "|MO|", 1, 12, 5)}</div>
+    <p class="readout" aria-live="polite"></p>`;
+  const iM = $("#labM", el), iO = $("#labO", el), iD = $("#labD", el), fig = $(".lf", el), out = $(".readout", el);
+  function render() {
+    const rM = +iM.value, rO = +iO.value, d = +iD.value;
+    [iM, iO, iD].forEach(i => { $(`#${i.id}-o`, el).textContent = `${i.value} cm`; });
+    fig.innerHTML = twoCircles(rM, rO, d, { d: true, radii: true });
+    const ro = circleReadout(rM, rO, d);
+    out.innerHTML = ro.X ? `${ro.html}<br><b>${sideNames([rM, rO, d])} üçgen</b>` : ro.html;
+  }
+  [iM, iO, iD].forEach(i => i.addEventListener("input", render));
+  $$(".chip", el).forEach(c => c.addEventListener("click", () => { const [a, b, d] = c.dataset.p.split(","); iM.value = a; iO.value = b; iD.value = d; render(); }));
+  render();
+}
+function circleCase(kind) {
+  for (;;) {
+    let rM, rO, d, desc = null;
+    if (kind === "esk") { rM = rO = d = rnd(3, 8); if (Math.random() < .5) desc = "Çemberler birbirinin merkezinden geçiyor."; }
+    else if (kind === "ozdes") { rM = rO = rnd(4, 9); d = rnd(2, 2 * rM - 1); if (d === rM) continue; }
+    else if (kind === "merkez") {
+      const big = rnd(5, 9), small = rnd(2, big - 1);
+      if (Math.random() < .5) { rM = big; rO = small; d = big; if (Math.random() < .5) desc = "M merkezli çember O noktasından geçiyor."; }
+      else { rM = small; rO = big; d = big; if (Math.random() < .5) desc = "O merkezli çember M noktasından geçiyor."; }
+    } else { rM = rnd(3, 9); rO = rnd(3, 9); d = rnd(2, 12); if (new Set([rM, rO, d]).size < 3) continue; }
+    if (intersect(rM, rO, d)) return { rM, rO, d, desc };
+  }
+}
+function threeCircles(variant) {
+  if (variant === "esk") {
+    const r = rnd(2, 5), N = P(0, 0), O = P(r, 0), M = P(r / 2, r * Math.sqrt(3) / 2);
+    return {
+      svg: consFig({ circles: [M, N, O].map(c => ({ c, r })), tri: [M, N, O], points: [{ p: M, name: "M" }, { p: N, name: "N" }, { p: O, name: "O" }] }),
+      cap: `r<sub>M</sub> = r<sub>N</sub> = r<sub>O</sub> = ${r} cm. Her çember, diğer iki çemberin merkezinden geçiyor.`,
+      k: "esk", ex: `Her çember diğerlerinin merkezinden geçtiği için merkezler arası uzaklıklar yarıçapa eşittir: |MN| = |MO| = |NO| = ${r} cm. Üç kenar eşit, eşkenar üçgen.`
+    };
+  }
+  let R, k;
+  do { R = rnd(4, 7); k = rnd(3, 2 * R - 2); } while (k === R);
+  const th = 2 * Math.asin(k / (2 * R)), M = P(0, 0);
+  const N = P(R * Math.cos(-Math.PI / 2 - th / 2), R * Math.sin(-Math.PI / 2 - th / 2)), O = P(R * Math.cos(-Math.PI / 2 + th / 2), R * Math.sin(-Math.PI / 2 + th / 2));
+  return {
+    svg: consFig({ circles: [{ c: M, r: R }], tri: [M, N, O], points: [{ p: M, name: "M" }, { p: N, name: "N" }, { p: O, name: "O" }], segLabels: [{ a: N, b: O, t: `${k} cm` }] }),
+    cap: `r<sub>M</sub> = ${R} cm. N ve O noktaları M merkezli çemberin üzerinde.`,
+    k: "ikiz", ex: `|MN| ve |MO| çemberin yarıçapıdır, ikisi de ${R} cm. |NO| = ${k} cm. İki kenar eşit, ikizkenar üçgen.`
+  };
+}
+const DESCS = [
+  { t: "Birbirinin merkezinden geçen iki özdeş çemberin merkezleri ve bir kesişim noktası birleştiriliyor.", k: "esk", f: [5, 5, 5], ex: "Üç kenar da yarıçapa eşittir. Eşkenar üçgen elde edilir." },
+  { t: "Özdeş iki çemberin merkezleri ve bir kesişim noktası birleştiriliyor. Çemberler birbirinin merkezinden geçmiyor.", k: "ikiz", f: [5, 5, 3], ex: "İki kenar, eşit yarıçaplardır. Merkezler arası uzaklık farklı. İkizkenar üçgen elde edilir." },
+  { t: "Biri diğerinin merkezinden geçen farklı büyüklükteki iki çemberin merkezleri ve bir kesişim noktası birleştiriliyor.", k: "ikiz", f: [6, 3, 6], ex: "Büyük çember diğerinin merkezinden geçtiği için merkezler arası uzaklık büyük yarıçapa eşit. İki kenar eşit, ikizkenar üçgen." },
+  { t: "Farklı büyüklükteki iki çemberin merkezleri ve bir kesişim noktası birleştiriliyor. Çemberler birbirinin merkezinden geçmiyor.", k: "cesit", f: [6, 4, 5], ex: "İki farklı yarıçap ve onlardan farklı bir merkezler arası uzaklık. Üç kenar farklı, çeşitkenar üçgen." }
+];
+function buildRound(target, r) {
+  const rM = rnd(3, 6);
+  let rO, d;
+  do { rO = rnd(1, 10); d = rnd(1, 12); } while (!intersect(rM, rO, d) || sideKind([rM, rO, d]) === target);
+  ask(r, `${SK[target]} üçgen elde et!`, `M merkezli çemberin yarıçapı ${rM} cm. O merkezli çemberin yarıçapını ve |MO| uzaklığını ayarla. İpucu: |MP| = r<sub>M</sub> ve |OP| = r<sub>O</sub>.`);
+  r.ans.innerHTML = `<div class="sliders">${sliderHTML("bO", "r<sub>O</sub>", 1, 10, rO)}${sliderHTML("bD", "|MO|", 1, 12, d)}</div><p class="readout" aria-live="polite"></p><button class="btn primary" type="button">Kontrol et</button>`;
+  const iO = $("#bO", r.ans), iD = $("#bD", r.ans), out = $(".readout", r.ans), btn = $(".btn", r.ans);
+  let over = false;
+  function render() {
+    const o = +iO.value, dd = +iD.value;
+    $("#bO-o", r.ans).textContent = `${o} cm`; $("#bD-o", r.ans).textContent = `${dd} cm`;
+    r.fig.innerHTML = twoCircles(rM, o, dd, { d: true, radii: true }) + `<p class="caption">r<sub>M</sub> = <b>${rM} cm</b> (sabit)</p>`;
+    const ro = circleReadout(rM, o, dd);
+    out.innerHTML = ro.html;
+    if (!over) btn.disabled = !ro.X;
+  }
+  [iO, iD].forEach(i => i.addEventListener("input", () => { if (!over) render(); }));
+  btn.addEventListener("click", () => {
+    over = true; btn.disabled = true; iO.disabled = iD.disabled = true;
+    const s = [rM, +iO.value, +iD.value], got = sideKind(s), ok = got === target;
+    const hint = { esk: `Eşkenar üçgen için üç kenar da eşit olmalı: r<sub>O</sub> = |MO| = ${rM} cm.`, ikiz: `İkizkenar üçgen için iki kenar eşit olmalı. Örneğin r<sub>O</sub> = ${rM} cm yapıp |MO|'yu farklı seçebilirsin.`, cesit: "Çeşitkenar üçgen için r<sub>M</sub>, r<sub>O</sub> ve |MO| birbirinden farklı olmalı." }[target];
+    r.finish(ok, `Kenarlar: ${s.join(" cm, ")} cm. Elde ettiğin üçgen ${lower(SK[got])}. ` + (ok ? "" : hint));
+  });
+  render();
+}
+
+const G5 = {
+  id: "cember", topic: "Çember kullanarak üçgen elde etme", name: "Pergel Atölyesi",
+  desc: "İki çemberin merkezleri ve kesişim noktasıyla üçgen kur.",
+  icon: () => consFig({ circles: [{ c: P(0, 0), r: 1 }, { c: P(1, 0), r: 1 }], tri: [P(0, 0), P(1, 0), P(.5, .866)], W: 112, H: 80, pad: 4 }),
+  rule: `<p>İki çemberin merkezleri ve bir kesişim noktası birleştirilerek üçgen elde edilir. Kesişim noktası P, iki çemberin de üzerindedir. Bu yüzden <b>|MP| = r<sub>M</sub></b> ve <b>|OP| = r<sub>O</sub></b> olur.</p>
+    <ul><li>Özdeş iki çember: <span class="term">ikizkenar üçgen</span></li>
+    <li>Birbirinin merkezinden geçen iki özdeş çember: <span class="term">eşkenar üçgen</span></li>
+    <li>Biri diğerinin merkezinden geçen farklı büyüklükteki iki çember: <span class="term">ikizkenar üçgen</span></li>
+    <li>Farklı büyüklükteki iki çember: <span class="term">çeşitkenar üçgen</span></li></ul>`,
+  intro: circleLab,
+  plan() {
+    const cases = shuffle(["esk", "ozdes", "merkez", "farkli"]);
+    const builds = shuffle(["esk", "ikiz", "cesit"]);
+    const threes = shuffle(["esk", "ikiz"]);
+    let a = 0, b = 0, c = 0;
+    return ["tahmin", "tahmin", "insa", "uc", "tahmin", "insa", "betimle", "tahmin", "uc", "insa"].map(t =>
+      t === "tahmin" ? { t, k: cases[a++] } : t === "insa" ? { t, k: builds[b++] } : t === "uc" ? { t, k: threes[c++] } : { t, k: pick(DESCS) });
+  },
+  round(q, r) {
+    const opts = ok => Object.keys(SK).map(k => ({ html: `${SK[k]} üçgen`, ok: k === ok }));
+    if (q.t === "tahmin") {
+      const c = circleCase(q.k), s = [c.rM, c.rO, c.d], k = sideKind(s);
+      r.fig.innerHTML = twoCircles(c.rM, c.rO, c.d, { d: !c.desc }) + `<p class="caption">r<sub>M</sub> = <b>${c.rM} cm</b> · r<sub>O</sub> = <b>${c.rO} cm</b>${c.desc ? `<br>${c.desc}` : ""}</p>`;
+      ask(r, "Sarı MOP üçgeni kenarlarına göre hangi çeşittir?", "P noktası iki çemberin kesişim noktasıdır.");
+      const dWhy = c.desc ? ` ${c.desc} Bu yüzden |MO| = ${c.d} cm.` : "";
+      choices(r, opts(k), `P iki çemberin de üzerinde: |MP| = r<sub>M</sub> = ${c.rM} cm, |OP| = r<sub>O</sub> = ${c.rO} cm.${dWhy} |MO| = ${c.d} cm. ${sideWhy(s)}`);
+    } else if (q.t === "insa") {
+      buildRound(q.k, r);
+    } else if (q.t === "uc") {
+      const f = threeCircles(q.k);
+      r.fig.innerHTML = f.svg + `<p class="caption">${f.cap}</p>`;
+      ask(r, "Sarı MNO üçgeni kenarlarına göre hangi çeşittir?");
+      choices(r, opts(f.k), f.ex);
+    } else {
+      const d = q.k;
+      r.fig.innerHTML = twoCircles(d.f[0], d.f[1], d.f[2], {}) ;
+      ask(r, "Elde edilen üçgen kenarlarına göre hangi çeşittir?", d.t);
+      choices(r, opts(d.k), d.ex);
+    }
+  }
+};
+
+const GAMES = [G1, G2, G3, G4, G5];
+
+/* ---------- Platform ---------- */
+let cur = null, roundToken = 0;
+const home = $("#home"), play = $("#play"), screen = $("#screen");
+const starsFor = c => c >= 9 ? 3 : c >= 7 ? 2 : c >= 5 ? 1 : 0;
+const starsHTML = n => `<span class="stars" aria-label="${n} yıldız">${[0, 1, 2].map(i => i < n ? "★" : `<span class="off">★</span>`).join("")}</span>`;
+const bestOf = id => { const v = store.get("geo5:" + id); return v == null ? -1 : +v; };
+
+function renderHome() {
+  $("#topicList").innerHTML = GAMES.map((g, i) => {
+    const best = bestOf(g.id);
+    return `<li><button class="topic" type="button" data-id="${g.id}">
+      <span class="tnum">${i + 1}</span><span class="tfig" aria-hidden="true">${g.icon()}</span>
+      <span class="ttext"><span class="tsub">${g.topic}</span><span class="tname">${g.name}</span><span class="tdesc">${g.desc}</span></span>
+      <span class="tmeta">${starsHTML(best >= 0 ? starsFor(best) : 0)}<span class="tbest">${best >= 0 ? `En iyi: ${best}/10` : "Henüz oynanmadı"}</span><span class="play-pill">Oyna</span></span>
+    </button></li>`;
+  }).join("");
+  $$(".topic").forEach(b => b.addEventListener("click", () => openGame(b.dataset.id)));
+}
+function setHash(h) { try { history.replaceState(null, "", h ? "#" + h : location.pathname + location.search); } catch (e) { /* yoksay */ } }
+function goHome() {
+  cur = null; roundToken++;
+  play.hidden = true; home.hidden = false; setHash("");
+  renderHome(); window.scrollTo(0, 0);
+}
+function openGame(id) {
+  const g = GAMES.find(x => x.id === id);
+  if (!g) return;
+  cur = { game: g, i: 0, correct: 0, results: [], keyHandler: null };
+  home.hidden = true; play.hidden = false; setHash(id);
+  $("#gTopic").textContent = `Konu ${GAMES.indexOf(g) + 1} · ${g.topic}`;
+  $("#gTitle").textContent = g.name;
+  renderIntro(); window.scrollTo(0, 0);
+}
+function updateBar() {
+  $("#progress").innerHTML = Array.from({ length: ROUNDS }, (_, i) => `<i class="${i < cur.results.length ? (cur.results[i] ? "ok" : "no") : i === cur.i && cur.started ? "now" : ""}"></i>`).join("");
+  $("#scoreBox").textContent = cur.started ? `Doğru: ${cur.correct}` : "";
+}
+function renderIntro() {
+  const g = cur.game;
+  cur.started = false; cur.keyHandler = null; roundToken++;
+  updateBar();
+  screen.innerHTML = `<div class="intro card"><div class="intro-text"><p class="eyebrow">Konuyu hatırla</p><h3>${g.topic}</h3><div class="rule">${g.rule}</div>
+    <button class="btn primary" type="button" id="startBtn">Oyuna başla (10 soru)</button></div><div class="intro-lab"></div></div>`;
+  g.intro($(".intro-lab", screen));
+  $("#startBtn").addEventListener("click", startRounds);
+}
+function startRounds() {
+  Object.assign(cur, { i: 0, correct: 0, results: [], started: true, plan: cur.game.plan() });
+  nextRound();
+}
+function nextRound() {
+  if (cur.i >= ROUNDS) return renderEnd();
+  cur.keyHandler = null;
+  const token = ++roundToken;
+  updateBar();
+  screen.innerHTML = `<div class="round card"><div class="figbox"></div><div class="qbox"><p class="qnum">Soru ${cur.i + 1} / ${ROUNDS}</p>
+    <div class="prompt"></div><div class="answers" style="display:grid;gap:12px"></div><div class="feedback" hidden></div></div></div>
+    <details class="rulebox card"><summary>Konuyu hatırla</summary><div class="rule">${cur.game.rule}</div></details>`;
+  const r = { fig: $(".figbox", screen), prompt: $(".prompt", screen), ans: $(".answers", screen), fb: $(".feedback", screen) };
+  let answered = false;
+  r.finish = (ok, explain) => {
+    if (token !== roundToken || answered) return;
+    answered = true; cur.keyHandler = null;
+    cur.results.push(ok); if (ok) cur.correct++;
+    updateBar();
+    r.fb.hidden = false; r.fb.className = "feedback " + (ok ? "ok" : "no");
+    r.fb.innerHTML = `<p class="verdict">${ok ? pick(PRAISE) : "Bu sefer olmadı."}</p><p>${explain}</p>
+      <button class="btn primary" type="button">${cur.i === ROUNDS - 1 ? "Sonucu gör" : "Sonraki soru →"}</button>`;
+    const nb = $(".btn", r.fb), shownAt = performance.now();
+    // Cevabı veren tuş vuruşu bu düğmeyi de tetiklemesin; açıklama okunmadan geçilmesin.
+    nb.addEventListener("click", () => { if (performance.now() - shownAt < 350) return; cur.i++; nextRound(); });
+    nb.focus({ preventScroll: true });
+    r.fb.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  };
+  cur.game.round(cur.plan[cur.i], r);
+  if (cur.i > 0) window.scrollTo({ top: 0 });
+}
+function renderEnd() {
+  const g = cur.game, c = cur.correct, st = starsFor(c), prev = bestOf(g.id);
+  if (c > prev) store.set("geo5:" + g.id, String(c));
+  cur.started = false; updateBar();
+  const msg = ["Hadi bir daha deneyelim! Önce “Konuyu hatırla” bölümünü oku.", "Fena değil. Konuyu bir kez daha gözden geçirip tekrar dene.", "Çok iyi! Birkaç soruyu tekrar etmek yeterli.", "Muhteşem! Bu konuyu çok iyi biliyorsun."][st];
+  const next = GAMES[GAMES.indexOf(g) + 1];
+  screen.innerHTML = `<div class="end card"><p class="eyebrow">${g.name} bitti</p><div class="bigstars">${starsHTML(st)}</div>
+    <h3>Doğru cevap: ${c} / ${ROUNDS}</h3><p>${msg}</p>${c > prev && prev >= 0 ? `<p class="newbest">Yeni rekor! Önceki en iyi: ${prev}/10</p>` : ""}
+    <div class="row"><button class="btn primary" type="button" id="again">Tekrar oyna</button>${next ? `<button class="btn ghost" type="button" id="nextGame">Sıradaki konu: ${next.name}</button>` : ""}<button class="btn ghost" type="button" id="toHome">Tüm konular</button></div></div>`;
+  $("#again").addEventListener("click", startRounds);
+  $("#toHome").addEventListener("click", goHome);
+  if (next) $("#nextGame").addEventListener("click", () => openGame(next.id));
+  if (st === 3) confetti();
+  window.scrollTo(0, 0);
+}
+function confetti() {
+  const box = document.createElement("div");
+  box.className = "confetti";
+  const cols = ["var(--fill)", "var(--mark)", "var(--blue)", "var(--a3)"], shapes = ["t", "p", "h", ""];
+  for (let i = 0; i < 36; i++) {
+    const s = document.createElement("i");
+    s.className = pick(shapes);
+    s.style.left = Math.random() * 100 + "%";
+    s.style.background = pick(cols);
+    s.style.animationDuration = (2.2 + Math.random() * 1.8) + "s";
+    s.style.animationDelay = (Math.random() * .6) + "s";
+    box.appendChild(s);
+  }
+  document.body.appendChild(box);
+  setTimeout(() => box.remove(), 5000);
+}
+
+$("#backBtn").addEventListener("click", goHome);
+document.addEventListener("keydown", e => {
+  if (cur && cur.keyHandler && !(e.target.closest && e.target.closest("input,textarea"))) cur.keyHandler(e);
+});
+try { if (matchMedia("(prefers-reduced-motion: reduce)").matches) { const a = $("#arm animateTransform"); if (a) a.remove(); } } catch (e) { /* yoksay */ }
+
+renderHome();
+const startId = (location.hash || "").slice(1);
+if (GAMES.some(g => g.id === startId)) openGame(startId);
+})();
+</script>
+</body>
+</html>
