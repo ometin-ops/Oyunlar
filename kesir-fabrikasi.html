@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kesir Fabrikası</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+/* Kesir Fabrikası — 6. sınıf kesirlerde toplama-çıkarma (payda eşitleme).
+   Tasarım: çikolata fabrikası. Kesirler çikolata tabletleri; paydayı eşitlemek = her kareyi bıçakla eş parçalara bölmek. */
+:root{
+  --bg:#fbf3e8; --dot:rgba(107,62,38,.07); --card:#fffdf9; --ink:#3a2418; --muted:#7a6152; --line:#ecdcc8;
+  --choc:#6b3e26; --choc-hi:#9a6440; --wrap:#f4e7d4; --sep:rgba(58,36,24,.35);
+  --straw:#d94d72; --straw-hi:#f08aa6; --gold:#e3a018; --gold-hi:#f7cf63;
+  --primary:#6b3e26; --on-primary:#fff8ee; --accent:#d94d72;
+  --good:#16794b; --good-bg:#dff3e7; --bad:#b9362a; --bad-bg:#fbe2dc; --warn-bg:#fff1cc;
+  --shadow:0 1px 0 rgba(58,36,24,.05),0 12px 26px -16px rgba(58,36,24,.45);
+  --font-display:"Baloo 2","Trebuchet MS",system-ui,sans-serif;
+  --font-body:"Nunito","Segoe UI",system-ui,sans-serif;
+  --r:18px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#1b120e; --dot:rgba(255,220,190,.05); --card:#271b15; --ink:#f7eadc; --muted:#c3aa98; --line:#3d2b22;
+    --choc:#a7673f; --choc-hi:#d29468; --wrap:#3a2a21; --sep:rgba(255,235,215,.35);
+    --straw:#f0668a; --straw-hi:#ffa0b8; --gold:#eeb02c; --gold-hi:#ffd97a;
+    --primary:#e2a374; --on-primary:#24150e; --accent:#f0668a;
+    --good:#5fd69a; --good-bg:rgba(95,214,154,.14); --bad:#ff806e; --bad-bg:rgba(255,128,110,.14); --warn-bg:rgba(238,176,44,.14);
+    --shadow:0 1px 0 rgba(0,0,0,.25),0 12px 26px -16px rgba(0,0,0,.7);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#1b120e; --dot:rgba(255,220,190,.05); --card:#271b15; --ink:#f7eadc; --muted:#c3aa98; --line:#3d2b22;
+  --choc:#a7673f; --choc-hi:#d29468; --wrap:#3a2a21; --sep:rgba(255,235,215,.35);
+  --straw:#f0668a; --straw-hi:#ffa0b8; --gold:#eeb02c; --gold-hi:#ffd97a;
+  --primary:#e2a374; --on-primary:#24150e; --accent:#f0668a;
+  --good:#5fd69a; --good-bg:rgba(95,214,154,.14); --bad:#ff806e; --bad-bg:rgba(255,128,110,.14); --warn-bg:rgba(238,176,44,.14);
+  --shadow:0 1px 0 rgba(0,0,0,.25),0 12px 26px -16px rgba(0,0,0,.7);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.5;background-color:var(--bg);
+  background-image:radial-gradient(var(--dot) 1.5px,transparent 1.6px);background-size:18px 18px;min-height:100vh}
+h1,h2,h3{font-family:var(--font-display);line-height:1.1;margin:0;font-weight:800;text-wrap:balance}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px)) 40px max(16px,env(safe-area-inset-right,0px))}
+[hidden]{display:none!important}
+
+/* üst bar */
+.top{display:flex;align-items:center;gap:10px;padding:14px 0 10px}
+.brand{display:flex;align-items:center;gap:8px;font-family:var(--font-display);font-weight:800;font-size:1.25rem;flex:1;min-width:0}
+.brand span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:2px solid var(--line);border-radius:999px;padding:4px 12px;font-weight:800;white-space:nowrap}
+.icon-btn{width:42px;height:42px;border-radius:50%;border:2px solid var(--line);background:var(--card);display:grid;place-items:center;font-size:1.1rem;flex:none}
+.btn{border:0;border-radius:14px;padding:12px 18px;font-weight:800;font-size:1rem;background:var(--card);border:2px solid var(--line);transition:transform .08s}
+.btn:active{transform:translateY(2px)}
+.btn.primary{background:var(--primary);color:var(--on-primary);border-color:transparent;box-shadow:0 4px 0 color-mix(in srgb,var(--primary) 60%,#000)}
+.btn.primary:active{box-shadow:0 1px 0 color-mix(in srgb,var(--primary) 60%,#000);transform:translateY(3px)}
+.btn.accent{background:var(--accent);color:#fff;border-color:transparent;box-shadow:0 4px 0 color-mix(in srgb,var(--accent) 60%,#000)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* ana sayfa */
+.hero{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--shadow)}
+.hero h1{font-size:clamp(2rem,6vw,3rem);color:var(--choc)}
+.hero p{color:var(--muted);font-weight:600;margin-top:4px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 6px}
+.step{background:var(--card);border:2px dashed var(--line);border-radius:14px;padding:12px;display:flex;gap:10px;align-items:flex-start}
+.step b{font-family:var(--font-display);font-size:1.6rem;line-height:1;color:var(--accent)}
+.step div{font-size:.92rem;color:var(--muted);font-weight:600}
+.step strong{display:block;color:var(--ink);font-size:1rem}
+.sec-title{font-size:1.4rem;margin:22px 0 10px}
+.levels{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.lvl{display:grid;grid-template-columns:54px 1fr auto;gap:12px;align-items:center;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:14px;box-shadow:var(--shadow);transition:transform .1s,border-color .1s}
+.lvl:hover{transform:translateY(-2px);border-color:var(--choc-hi)}
+.lvl .no{width:54px;height:54px;border-radius:14px;display:grid;place-items:center;font-size:1.7rem;background:var(--wrap)}
+.lvl h3{font-size:1.2rem}
+.lvl p{font-size:.9rem;color:var(--muted);font-weight:600;line-height:1.35}
+.stars{color:var(--gold);font-size:1.1rem;letter-spacing:1px;white-space:nowrap}
+.stars .off{color:var(--line)}
+.lvl .side{text-align:right;font-weight:800;font-size:.85rem;color:var(--muted)}
+
+/* oyun */
+.gbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.gbar h2{font-size:1.35rem;flex:1;min-width:140px}
+.dots{display:flex;gap:6px}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--line);display:block}
+.dots i.ok{background:var(--good)} .dots i.now{background:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent)}
+.card{background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--shadow)}
+.ticket{position:relative;border:2px dashed var(--choc-hi);border-radius:14px;padding:12px 14px 26px;background:var(--warn-bg);overflow-x:auto}
+.ticket .lab{font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.expr{font-family:var(--font-display);font-weight:800;font-size:clamp(1.4rem,4.6vw,2rem);display:flex;flex-wrap:wrap;align-items:center;gap:.25em .4em;line-height:1}
+.expr .op{color:var(--muted);font-weight:600}
+.fr{position:relative;display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;min-width:1.1em}
+.fr .nu{border-bottom:.12em solid currentColor;padding:0 .14em .04em;width:100%;text-align:center}
+.fr .de{padding:.04em .14em 0}
+.fr .kk{position:absolute;top:100%;left:50%;transform:translateX(-50%);font-size:.5em;color:var(--accent);margin-top:.12em;white-space:nowrap;animation:pop .35s}
+.fr.q .nu,.fr.q .de{color:var(--accent)}
+.whole{display:inline-block}
+.minusterm{color:var(--straw)}
+.sum-line{margin-top:14px}
+
+.stage{display:grid;grid-template-columns:1fr;gap:14px;margin-top:14px}
+.bars{container-type:inline-size;display:flex;flex-direction:column;gap:10px;background:var(--bg);border-radius:14px;padding:14px;border:2px solid var(--line)}
+.brow{display:grid;grid-template-columns:86px 1fr;align-items:center;gap:10px;position:relative;border-radius:12px;padding:4px;transition:background .2s}
+.brow.active{background:color-mix(in srgb,var(--accent) 12%,transparent);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--accent) 40%,transparent)}
+.brow .bl{font-family:var(--font-display);font-weight:800;font-size:1.3rem;display:flex;align-items:center;gap:6px;justify-content:flex-end}
+.brow .bl small{font-family:var(--font-body);font-size:.7rem;color:var(--muted);font-weight:800}
+.brow.res{border-top:2px dashed var(--line);padding-top:10px;margin-top:2px}
+.bar{display:block;width:calc(var(--units) * min(200px, (100cqw - 104px) / var(--max)));height:auto;overflow:visible}
+.bar .wr{fill:var(--wrap);stroke:var(--sep);stroke-width:1;stroke-dasharray:3 3}
+.bar .sq{fill:var(--choc)} .bar .sh{fill:#fff;opacity:.18}
+.bar.minus .sq{fill:var(--straw)} .bar.res .sq{fill:var(--gold)}
+.bar .sp{stroke:var(--sep);stroke-width:1}
+.bar .pv{stroke:var(--accent);stroke-width:1.4;stroke-dasharray:3 2}
+.bar .cn{stroke:var(--accent);stroke-width:1.6;transform-box:fill-box;transform-origin:top;animation:slice .35s ease-out both}
+@keyframes slice{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.knife{position:absolute;top:-12px;left:86px;font-size:1.9rem;pointer-events:none;animation:knife .7s ease-in-out forwards;z-index:2}
+@keyframes knife{0%{transform:translateX(0) rotate(-20deg);opacity:0}15%{opacity:1}100%{transform:translateX(calc(100cqw - 140px)) rotate(10deg);opacity:0}}
+
+.helper{display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:center}
+.bubble{position:relative;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 14px;font-weight:700}
+.bubble:before{content:"";position:absolute;left:-10px;top:22px;border:8px solid transparent;border-right-color:var(--line);border-left:0}
+.bubble.good{background:var(--good-bg);border-color:color-mix(in srgb,var(--good) 40%,transparent)}
+.bubble.bad{background:var(--bad-bg);border-color:color-mix(in srgb,var(--bad) 40%,transparent)}
+.mascot{width:72px;height:72px}
+.mascot.bounce{animation:bounce .5s}
+.mascot.shake{animation:shake .45s}
+@keyframes bounce{0%,100%{transform:translateY(0)}40%{transform:translateY(-12px) rotate(-4deg)}70%{transform:translateY(0) rotate(3deg)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@keyframes pop{0%{transform:translateX(-50%) scale(.3);opacity:0}70%{transform:translateX(-50%) scale(1.2)}100%{transform:translateX(-50%) scale(1)}}
+
+.panel{border-radius:14px;border:2px solid var(--line);padding:14px;background:var(--card)}
+.panel h3{font-size:1.15rem;margin-bottom:8px;display:flex;gap:8px;align-items:center}
+.panel h3 .tag{font-family:var(--font-body);font-size:.75rem;background:var(--accent);color:#fff;border-radius:999px;padding:2px 9px}
+.hrow{display:grid;grid-template-columns:110px 1fr;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line)}
+.hrow:last-child{border-bottom:0}
+.hlab{font-weight:800;font-size:.9rem;color:var(--muted)}
+.hlab b{font-family:var(--font-display);font-size:1.3rem;color:var(--ink)}
+.tiles{display:flex;flex-wrap:wrap;gap:6px}
+.tile{min-width:42px;height:40px;border-radius:10px;border:2px solid var(--line);background:var(--bg);font-weight:800;font-family:var(--font-display);font-size:1.1rem;padding:0 6px;transition:transform .08s,background .15s}
+.tile:hover{border-color:var(--choc-hi)}
+.tile.hl{background:var(--warn-bg);border-color:var(--gold)}
+.tile.ok{background:var(--good);color:#fff;border-color:var(--good);animation:popb .35s}
+.tile.no{background:var(--bad-bg);border-color:var(--bad);color:var(--bad);animation:shake .4s}
+@keyframes popb{50%{transform:scale(1.25)}}
+.cutbox{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.cutq{font-family:var(--font-display);font-weight:800;font-size:1.7rem;display:flex;align-items:center;gap:.4em}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper button{width:48px;height:48px;border-radius:50%;border:2px solid var(--line);background:var(--bg);font-size:1.5rem;font-weight:800}
+.stepper output{font-family:var(--font-display);font-weight:800;font-size:2rem;min-width:70px;text-align:center;color:var(--accent)}
+.note{color:var(--muted);font-weight:700;font-size:.95rem}
+.opts{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.opt{min-width:72px;height:56px;border-radius:14px;border:2px solid var(--line);background:var(--bg);font-family:var(--font-display);font-weight:800;font-size:1.5rem;padding:0 14px}
+.opt.no{background:var(--bad-bg);border-color:var(--bad);color:var(--bad);animation:shake .4s}
+.opt.ok{background:var(--good);border-color:var(--good);color:#fff}
+.opt .fr{font-size:.95em}
+.opts.big .opt{height:auto;padding:10px 18px;min-width:96px}
+.sumbox{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center}
+.keypad{display:grid;grid-template-columns:repeat(3,56px);gap:8px}
+.keypad button{height:52px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-family:var(--font-display);font-weight:800;font-size:1.4rem}
+.keypad .ok{background:var(--good);color:#fff;border-color:var(--good)}
+.fr .slot{display:inline-block;min-width:1.2em;color:var(--accent)}
+.fr .slot.blink{animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.3}}
+.donebox{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--warn-bg);border-radius:999px;padding:4px 12px;font-weight:800;font-size:.9rem}
+
+/* hız turu */
+.timer{height:14px;border-radius:999px;background:var(--wrap);overflow:hidden;margin:10px 0 14px}
+.timer i{display:block;height:100%;background:linear-gradient(90deg,var(--good),var(--gold),var(--straw));width:100%;transition:width .25s linear}
+.combo{font-family:var(--font-display);font-weight:800;color:var(--accent);font-size:1.2rem}
+.big-q{font-size:clamp(1.8rem,7vw,2.6rem);justify-content:center;padding:14px 0 18px}
+
+/* sonuç */
+.result{text-align:center;padding:26px 18px}
+.result .bigstars{font-size:3rem;color:var(--gold);letter-spacing:6px}
+.result .bigstars .off{color:var(--line)}
+.result h2{font-size:2rem;margin:6px 0}
+.result .row{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:16px}
+
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+.confetti i{position:absolute;top:-20px;width:10px;height:14px;border-radius:3px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.float{position:fixed;font-family:var(--font-display);font-weight:800;font-size:1.6rem;color:var(--gold);pointer-events:none;animation:up 1s ease-out forwards;z-index:60;text-shadow:0 2px 0 rgba(0,0,0,.15)}
+@keyframes up{to{transform:translateY(-60px);opacity:0}}
+
+@media (max-width:720px){
+  .steps{grid-template-columns:1fr}
+  .levels{grid-template-columns:1fr}
+  .hero{grid-template-columns:1fr;text-align:center;justify-items:center}
+  .brow{grid-template-columns:64px 1fr}
+  .bar{width:calc(var(--units) * min(200px, (100cqw - 80px) / var(--max)))}
+  .knife{left:64px}
+  .hrow{grid-template-columns:1fr}
+  .sumbox{grid-template-columns:1fr;justify-items:center}
+  .helper{grid-template-columns:54px 1fr}
+  .mascot{width:54px;height:54px}
+  .card{padding:12px}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand" id="brand"><span aria-hidden="true">🍫</span><span>Kesir Fabrikası</span></div>
+    <span class="pill" title="Kazandığın çikolatalar">🍫 <span id="coins">0</span></span>
+    <button class="icon-btn" id="mute" aria-label="Sesi kapat/aç">🔊</button>
+  </header>
+  <main id="app"></main>
+</div>
+
+<script>
+/* ---------- yardımcılar ---------- */
+const $=s=>document.querySelector(s);
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};
+const lcm=(a,b)=>a/gcd(a,b)*b;
+const T=(n,d,s=1,whole=false)=>({n,d,s,whole});
+const coprimeN=(d,max)=>{const c=[];for(let n=1;n<=max;n++)if(gcd(n,d)===1&&n%d!==0)c.push(n);return pick(c)};
+const value=ts=>ts.reduce((a,t)=>a+t.s*t.n/t.d,0);
+const lcmAll=ts=>ts.reduce((a,t)=>lcm(a,t.d),1);
+const numAt=(ts,L)=>ts.reduce((a,t)=>a+t.s*t.n*(L/t.d),0);
+const units=(n,d)=>Math.max(1,Math.ceil(n/d-1e-9));
+
+/* ---------- kayıt ---------- */
+const store={load(){try{return JSON.parse(localStorage.getItem('kesirFabrikasi'))||{}}catch(e){return{}}},save(){try{localStorage.setItem('kesirFabrikasi',JSON.stringify(DATA))}catch(e){}}};
+const DATA=Object.assign({stars:{},coins:0,best:0},store.load());
+function addCoins(n,ev){DATA.coins+=n;store.save();$('#coins').textContent=DATA.coins;
+  if(ev){const f=document.createElement('div');f.className='float';f.textContent='+'+n+' 🍫';f.style.left=(ev.x||innerWidth/2)+'px';f.style.top=(ev.y||innerHeight/2)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),1000)}}
+
+/* ---------- ses ---------- */
+let AC=null,muted=false;try{muted=localStorage.getItem('kfMute')==='1'}catch(e){}
+function tone(f,dur=.12,type='sine',vol=.08,delay=0){if(muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+dur+.03)}catch(e){}}
+const sfx={good(){tone(660);tone(990,.16,'sine',.08,.09)},bad(){tone(180,.22,'square',.035)},tap(){tone(520,.05,'sine',.04)},
+  cut(){for(let i=0;i<5;i++)tone(1400-i*160,.05,'triangle',.045,i*.06)},win(){[523,659,784,1046,1318].forEach((f,i)=>tone(f,.2,'sine',.08,i*.11))}};
+function setMute(){$('#mute').textContent=muted?'🔇':'🔊'}
+$('#mute').onclick=()=>{muted=!muted;try{localStorage.setItem('kfMute',muted?'1':'0')}catch(e){}setMute()};setMute();
+$('#coins').textContent=DATA.coins;
+$('#brand').onclick=()=>home();$('#brand').style.cursor='pointer';
+
+function confetti(){const c=document.createElement('div');c.className='confetti';const cols=['#6b3e26','#d94d72','#e3a018','#16794b','#9a6440','#f08aa6'];
+  for(let i=0;i<70;i++){const p=document.createElement('i');p.style.left=Math.random()*100+'%';p.style.background=pick(cols);p.style.animationDuration=(1.6+Math.random()*1.6)+'s';p.style.animationDelay=Math.random()*.5+'s';p.style.transform=`rotate(${R(0,180)}deg)`;c.appendChild(p)}
+  document.body.appendChild(c);setTimeout(()=>c.remove(),4000)}
+
+/* ---------- maskot: Kakao ---------- */
+function mascot(mood='happy'){
+  const mouth=mood==='oops'?'<path d="M28 50 q8 -6 16 0" stroke="#2a160c" stroke-width="3" fill="none" stroke-linecap="round"/>'
+    :mood==='think'?'<path d="M29 49 h14" stroke="#2a160c" stroke-width="3" stroke-linecap="round"/>'
+    :'<path d="M27 46 q9 9 18 0" stroke="#2a160c" stroke-width="3" fill="#fff" stroke-linecap="round"/>';
+  return `<svg class="mascot" id="mascot" viewBox="0 0 72 72" aria-hidden="true">
+  <rect x="6" y="8" width="60" height="58" rx="12" fill="#5b331f"/><rect x="6" y="6" width="60" height="56" rx="12" fill="#7d4a2c"/>
+  <path d="M26 6 v56 M46 6 v56 M6 34 h60" stroke="#5b331f" stroke-width="2" opacity=".6"/>
+  <rect x="10" y="9" width="22" height="6" rx="3" fill="#fff" opacity=".18"/>
+  <ellipse cx="25" cy="32" rx="6" ry="7" fill="#fff"/><ellipse cx="47" cy="32" rx="6" ry="7" fill="#fff"/>
+  <circle cx="26" cy="33" r="3.4" fill="#2a160c"/><circle cx="48" cy="33" r="3.4" fill="#2a160c"/>
+  <circle cx="27" cy="31.6" r="1.2" fill="#fff"/><circle cx="49" cy="31.6" r="1.2" fill="#fff"/>
+  <circle cx="17" cy="44" r="4" fill="#f08aa6" opacity=".7"/><circle cx="55" cy="44" r="4" fill="#f08aa6" opacity=".7"/>${mouth}
+  <path d="M30 4 q6 -8 12 0" stroke="#d94d72" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`}
+function say(html,mood='happy',kind=''){
+  const h=$('#helper');if(!h)return;
+  h.innerHTML=mascot(mood)+`<div class="bubble ${kind}">${html}</div>`;
+  const m=$('#mascot');m.classList.add(mood==='oops'?'shake':'bounce');
+}
+
+/* ---------- kesir yazımı ---------- */
+function frac(n,d,o={}){
+  if(o.whole) return `<span class="whole">${n}</span>`;
+  return `<span class="fr${o.q?' q':''}"><span class="nu">${n}</span><span class="de">${d}</span>${o.k?`<span class="kk">(${o.k})</span>`:''}</span>`}
+function expr(ts,o={}){
+  return ts.map((t,i)=>{
+    const sign=i===0?'':`<span class="op">${t.s>0?'+':'−'}</span>`;
+    const k=o.ks&&o.ks[i]>1?o.ks[i]:null;
+    const whole=t.whole&&!(o.wholeFrac&&k);
+    return sign+frac(t.n,t.d,{whole,k});
+  }).join('');
+}
+const fracTxt=(n,d)=>d===1?`${n}`:`${n}/${d}`;
+
+/* ---------- çikolata tableti (SVG) ---------- */
+function barSVG(n,d,u,kind,o={}){
+  const W=100,H=38,G=10,tw=u*W+(u-1)*G;
+  let s=`<svg class="bar ${kind}" viewBox="-1 -1 ${tw+2} ${H+2}" style="--units:${u}" role="img" aria-label="${fracTxt(n,d)}">`;
+  const sw=W/d, ins=Math.min(1.6,sw*.1);
+  for(let x=0;x<u;x++){
+    const x0=x*(W+G), filled=Math.max(0,Math.min(d,n-x*d));
+    s+=`<rect class="wr" x="${x0}" y="0" width="${W}" height="${H}" rx="5"/>`;
+    for(let i=0;i<filled;i++){const xx=x0+i*sw+ins;s+=`<rect class="sq" x="${xx}" y="${ins}" width="${sw-2*ins}" height="${H-2*ins}" rx="${Math.min(3,sw*.18)}"/><rect class="sh" x="${xx+ins}" y="${ins*2}" width="${Math.max(0,sw-4*ins)}" height="${H*.16}" rx="2"/>`}
+    for(let i=1;i<d;i++){
+      const lx=x0+i*sw, isNew=o.newK&&i%o.newK!==0;
+      s+=`<line class="${isNew?'cn':'sp'}" x1="${lx}" x2="${lx}" y1="0" y2="${H}"${isNew?` style="animation-delay:${(i*35)%420}ms"`:''}/>`}
+    if(o.pk>1) for(let i=0;i<d;i++)for(let j=1;j<o.pk;j++){const lx=x0+(i+j/o.pk)*sw;s+=`<line class="pv" x1="${lx}" x2="${lx}" y1="2" y2="${H-2}"/>`}
+  }
+  return s+'</svg>'}
+
+/* ---------- soru üreticileri ---------- */
+function retry(f){for(let i=0;i<200;i++){const r=f();if(r)return r}}
+const genSame=()=>retry(()=>{const d=R(3,12),op=Math.random()<.55?1:-1;let a=R(1,d-1),b=R(1,d-1);
+  if(op<0){if(a===b)return;if(a<b)[a,b]=[b,a]}return [T(a,d),T(b,d,op)]});
+function order2(A,B,op){let ts=(Math.random()<.5?[A,B]:[B,A]).map((t,i)=>T(t.n,t.d,i?op:1));
+  if(op<0&&value(ts)<=0)ts=[T(ts[1].n,ts[1].d),T(ts[0].n,ts[0].d,-1)];return value(ts)>0?ts:null}
+const genOne=()=>retry(()=>{const sm=pick([2,3,4,5,6]),k=pick([2,3,4]),bg=sm*k;if(bg>16)return;
+  return order2({n:coprimeN(sm,Math.random()<.25?sm*2-1:sm-1),d:sm},{n:coprimeN(bg,bg-1),d:bg},Math.random()<.5?1:-1)});
+const PAIRS=[[2,3],[2,5],[3,4],[3,5],[4,5],[2,7],[3,7],[4,6],[6,8],[4,10],[6,9],[5,6],[6,10],[2,9],[4,7],[3,8]];
+const genBoth=()=>retry(()=>{const [a,b]=pick(PAIRS);return order2({n:coprimeN(a,a-1),d:a},{n:coprimeN(b,b-1),d:b},Math.random()<.5?1:-1)});
+const genWhole=()=>retry(()=>{const w=R(1,5),d=R(2,9),n=coprimeN(d,d-1);
+  if(Math.random()<.5)return Math.random()<.5?[T(w,1,1,true),T(n,d)]:[T(n,d),T(w,1,1,true)];
+  return [T(w,1,1,true),T(n,d,-1)]});
+const TRIPLES=[[3,2,5],[2,3,4],[2,3,6],[2,4,8],[3,4,6],[2,5,10],[4,2,3],[3,6,2],[5,2,10],[4,3,12]];
+const genThree=()=>retry(()=>{const ds=shuffle(pick(TRIPLES).slice());
+  const ts=ds.map((d,i)=>T(coprimeN(d,i===0&&Math.random()<.4?d*3-1:d-1),d,i===0?1:(Math.random()<.5?1:-1)));
+  return value(ts)>0?ts:null});
+const BOOK=[
+  {tag:'a',terms:[T(1,2),T(2,7)]},{tag:'b',terms:[T(3,5),T(1,2,-1)]},{tag:'c',terms:[T(3,1,1,true),T(1,7)]},
+  {tag:'d',terms:[T(8,3),T(1,2),T(1,5,-1)]},{tag:'e',terms:[T(9,4),T(1,8,-1)]},{tag:'f',terms:[T(5,1,1,true),T(3,4,-1)]}];
+
+const LEVELS=[
+  {id:'es',icon:'🟫',name:'Eş Dilimler',desc:'Paydalar eşit: paylar toplanır ya da çıkarılır, payda aynen kalır.',count:5,gen:genSame},
+  {id:'tek',icon:'🔪',name:'Tek Bıçak',desc:'Bir payda diğerinin katı. Sadece küçük dilimli tableti kes.',count:5,gen:genOne},
+  {id:'cift',icon:'⚔️',name:'Çift Bıçak',desc:'İki tableti de kesmen gerek. Ortak katı bul!',count:5,gen:genBoth},
+  {id:'tam',icon:'🧱',name:'Tam Sayı Kalıpları',desc:'Tam sayı, paydası 1 olan bir kesirdir: 3 = 3/1.',count:5,gen:genWhole},
+  {id:'uclu',icon:'🎂',name:'Üçlü Karışım',desc:'Üç kesir, tek ortak payda. Usta işi!',count:4,gen:genThree},
+  {id:'hata',icon:'🕵️',name:'Hata Avcısı',desc:'Kakao bazen yanlış yapıyor. Doğru mu, yanlış mı?',count:8,type:'judge'},
+  {id:'kitap',icon:'📘',name:'Kitaptaki Sorular',desc:'Ödevdeki a–f soruları, fabrikada adım adım.',count:6,book:true},
+  {id:'hiz',icon:'⚡',name:'Hız Turu',desc:'60 saniye! Doğru sonucu seç, seriyi büyüt.',type:'speed'},
+];
+
+/* ---------- ana sayfa ---------- */
+function starsHTML(n){return `<span class="stars" aria-label="${n} yıldız">${[1,2,3].map(i=>i<=n?'★':'<span class="off">★</span>').join('')}</span>`}
+function home(){
+  clearInterval(SPEED.timer);document.onkeydown=null;
+  $('#app').innerHTML=`
+  <section class="hero">${mascot('happy')}
+    <div><h1>Kesir Fabrikası</h1>
+    <p>Ben Kakao! Fabrikamızda farklı boyda kesilmiş çikolatalar birleşmez. Paydaları eşitle, siparişleri tamamla, en büyük çikolata ustası sen ol!</p></div>
+  </section>
+  <div class="steps">
+    <div class="step"><b>1</b><div><strong>Ortak payda bul</strong>Paydaların katlarında ortak geçen sayıyı yakala.</div></div>
+    <div class="step"><b>2</b><div><strong>Bıçakla kes</strong>Her kareyi eş parçalara böl. Pay da payda da aynı sayıyla çarpılır.</div></div>
+    <div class="step"><b>3</b><div><strong>Birleştir</strong>Parçalar aynı boyda! Payları topla/çıkar, payda aynen kalır.</div></div>
+  </div>
+  <h2 class="sec-title">Bölümler</h2>
+  <div class="levels">${LEVELS.map((l,i)=>`
+    <button class="lvl" data-l="${l.id}"><span class="no">${l.icon}</span>
+      <span><h3>${i+1}. ${l.name}</h3><p>${l.desc}</p></span>
+      <span class="side">${l.type==='speed'?`Rekor<br><b style="font-size:1.3rem;color:var(--ink)">${DATA.best||0}</b>`:starsHTML(DATA.stars[l.id]||0)}</span>
+    </button>`).join('')}</div>`;
+  document.querySelectorAll('.lvl').forEach(b=>b.onclick=()=>{sfx.tap();start(b.dataset.l)});
+  scrollTo(0,0);
+}
+
+/* ---------- bölüm akışı ---------- */
+let G=null, P=null;
+function start(id){
+  const L=LEVELS.find(l=>l.id===id);
+  if(L.type==='speed') return speedStart();
+  G={L,i:0,mistakes:0,earned:0,items:[]};
+  for(let i=0;i<L.count;i++) G.items.push(L.book?BOOK[i]:L.type==='judge'?genClaim():{terms:L.gen()});
+  next();
+}
+function shell(sub){
+  const dots=G.items.map((_,i)=>`<i class="${i<G.i?'ok':i===G.i?'now':''}"></i>`).join('');
+  $('#app').innerHTML=`
+  <div class="gbar"><button class="icon-btn" id="back" aria-label="Bölümlere dön">←</button>
+    <h2>${G.L.icon} ${G.L.name}</h2><div class="dots">${dots}</div></div>
+  <div class="card">${sub}</div>`;
+  $('#back').onclick=home;
+}
+function next(){
+  if(G.i>=G.items.length) return finish();
+  if(G.L.type==='judge') return judgeShow();
+  const it=G.items[G.i];
+  const ts=it.terms.map(t=>({...t}));
+  const L=lcmAll(ts);
+  P={terms:ts,cur:ts.map(t=>({...t,k:1})),L,target:null,phase:null,cutI:-1,k:2,input:'',miss:0,tag:it.tag,anim:null};
+  P.maxU=Math.max(...ts.map(t=>units(t.n,t.d)),units(Math.abs(value(ts)),1));
+  shell(`
+    <div class="ticket"><div class="lab">🧾 Sipariş ${it.tag?`(${it.tag})`:`#${G.i+1}`}</div><div class="expr" id="ex1"></div><div class="expr sum-line" id="ex2"></div></div>
+    <div class="stage"><div class="bars" id="bars"></div><div class="helper" id="helper"></div><div class="panel" id="panel"></div></div>`);
+  const same=new Set(ts.map(t=>t.d)).size===1;
+  if(same){P.target=ts[0].d;goSum(true)}else goHunt();
+}
+function renderTicket(){
+  const ks=P.cur.map(c=>c.k);const anyK=ks.some(k=>k>1);
+  $('#ex1').innerHTML=expr(P.terms,{ks,wholeFrac:true})+`<span class="op">=</span>`+(P.phase==='done'?frac(P.ans,P.target):frac('?','?',{q:true}));
+  const allReady=P.target&&P.cur.every(c=>c.d===P.target);
+  $('#ex2').innerHTML=P.phase!=='num'&&(anyK||P.phase==='sum'||P.phase==='done')&&allReady&&P.cur.some((c,i)=>c.d!==P.terms[i].d)
+    ? `<span class="op">=</span>`+expr(P.cur.map(c=>({...c,whole:false})))+`<span class="op">=</span>`+(P.phase==='done'?frac(P.ans,P.target):`<span class="fr q"><span class="nu">${P.input||'?'}</span><span class="de">${P.target}</span></span>`)
+    : '';
+}
+function renderBars(){
+  let h='';
+  P.cur.forEach((c,i)=>{
+    const active=P.phase==='cut'&&i===P.cutI;
+    const hide=P.phase==='num'&&i===P.cutI;
+    const label=(i?`<span class="op">${c.s>0?'+':'−'}</span>`:'')+(hide?frac('?',c.d,{q:true}):frac(c.n,c.d,{whole:c.whole&&c.d===1}));
+    const o={};if(active)o.pk=P.k;if(P.anim&&P.anim.i===i)o.newK=P.anim.k;
+    h+=`<div class="brow${active?' active':''}" data-row="${i}"><div class="bl">${label}</div>${barSVG(c.n,c.d,units(c.n,c.d),c.s>0?'plus':'minus',o)}</div>`;
+  });
+  if(P.phase==='done') h+=`<div class="brow res"><div class="bl"><span class="op">=</span>${frac(P.ans,P.target)}</div>${barSVG(P.ans,P.target,units(P.ans,P.target),'res',{})}</div>`;
+  $('#bars').innerHTML=h;$('#bars').style.setProperty('--max',P.maxU);
+  document.querySelectorAll('#bars .bar').forEach(s=>s.style.setProperty('--max',P.maxU));
+  if(P.anim){const row=$(`.brow[data-row="${P.anim.i}"]`);if(row){const k=document.createElement('span');k.className='knife';k.textContent='🔪';row.appendChild(k)}P.anim=null}
+}
+function render(){renderTicket();renderBars()}
+
+/* 1) ortak payda avı */
+function goHunt(){
+  P.phase='hunt';render();
+  const ds=[...new Set(P.terms.map(t=>t.d))].sort((a,b)=>b-a);
+  const cap=P.L*2/Math.min(...ds)<=20?P.L*2:P.L;
+  const hasWhole=P.terms.some(t=>t.whole);
+  $('#panel').innerHTML=`<h3><span class="tag">Adım 1</span> Ortak payda avı</h3>
+   ${ds.map(d=>{const m=[];for(let v=d;v<=cap&&m.length<20;v+=d)m.push(v);
+     return `<div class="hrow"><div class="hlab"><b>${d}</b>${d===1?' (tam sayı)':''} katları</div><div class="tiles">${m.map(v=>`<button class="tile" data-v="${v}">${v}</button>`).join('')}</div></div>`}).join('')}`;
+  const dl=ds.filter(d=>d>1).join(', ');
+  say(`${hasWhole?'Tam sayının paydası <b>1</b>’dir, mesela '+P.terms.filter(t=>t.whole).map(t=>`${t.n} = ${t.n}/1`).join(', ')+'. ':''}Tabletler <b>${ds.join(' ve ')}</b> parçaya bölünmüş, parçalar farklı boyda! Hepsinin katı olan <b>ortak bir sayıya</b> dokun.`,'think');
+  $('#panel').onclick=e=>{const b=e.target.closest('.tile');if(!b)return;huntPick(+b.dataset.v,b,ds,e)};
+  $('#panel').onmouseover=e=>{const b=e.target.closest('.tile');document.querySelectorAll('.tile.hl').forEach(t=>t.classList.remove('hl'));if(b)document.querySelectorAll(`.tile[data-v="${b.dataset.v}"]`).forEach(t=>t!==b&&t.classList.add('hl'))};
+}
+function huntPick(v,btn,ds,ev){
+  if(P.phase!=='hunt')return;
+  const miss=ds.filter(d=>v%d!==0);
+  if(miss.length){
+    sfx.bad();G.mistakes++;P.miss++;btn.classList.remove('no');void btn.offsetWidth;btn.classList.add('no');
+    say(`<b>${v}</b> ortak kat değil: ${miss.map(d=>`${v}, ${d} ile tam bölünmüyor`).join('; ')}. Bütün satırlarda geçen bir sayı ara!`,'oops','bad');return}
+  sfx.good();P.target=v;P.phase='hunt-ok';
+  document.querySelectorAll(`.tile[data-v="${v}"]`).forEach(t=>t.classList.add('ok'));
+  if(v===P.L){P.lcmStar=true;addCoins(3,{x:ev.clientX,y:ev.clientY});
+    say(`Süper! <b>${v}</b> en küçük ortak kat ⭐ Her tableti ${v} eş parçaya böleceğiz.`,'happy','good')}
+  else say(`${v} de ortak kat, olur! Ama daha küçüğü var: <b>${P.L}</b>. Küçük sayıyla çalışmak daha kolay. Şimdi ${v}’ye göre keselim.`,'happy','good');
+  setTimeout(goCut,1300);
+}
+
+/* 2) bıçak: genişletme */
+function goCut(){
+  const i=P.cur.findIndex(c=>c.d!==P.target);
+  if(i<0) return goSum(false);
+  P.phase='cut';P.cutI=i;P.k=2;render();cutPanel();
+  const c=P.cur[i];
+  say(`${c.whole?`${c.n} = ${c.n}/1 diye düşün. `:''}Bu tablette her bütün <b>${c.d}</b> parça. <b>${P.target}</b> parça olması için her parçayı kaça kesmeliyiz? Kesik çizgiler bıçağın nereden geçeceğini gösteriyor.`,'think');
+}
+function cutPanel(){
+  const c=P.cur[P.cutI];
+  $('#panel').innerHTML=`<h3><span class="tag">Adım 2</span> Bıçak makinesi</h3>
+  <div class="cutbox">
+    <div class="cutq">${frac(c.n,c.d)}<span class="op">→</span>${frac('?',P.target,{q:true})}</div>
+    <div class="stepper"><button data-a="m" aria-label="azalt">−</button><output id="kout">×${P.k}</output><button data-a="p" aria-label="artır">+</button></div>
+    <button class="btn primary" data-a="cut">🔪 Kes!</button>
+  </div>
+  <p class="note" id="knote" style="margin-top:8px">Her parça ${P.k} parçaya bölünürse: ${c.d} × ${P.k} = <b>${c.d*P.k}</b> parça olur.</p>`;
+  $('#panel').onclick=e=>{const a=e.target.closest('[data-a]');if(!a)return;
+    if(a.dataset.a==='m'&&P.k>2){P.k--;sfx.tap();refreshK()}
+    if(a.dataset.a==='p'&&P.k<P.target){P.k++;sfx.tap();refreshK()}
+    if(a.dataset.a==='cut')doCut()};
+  $('#panel').onmouseover=null;
+}
+function refreshK(){const c=P.cur[P.cutI];$('#kout').textContent='×'+P.k;$('#knote').innerHTML=`Her parça ${P.k} parçaya bölünürse: ${c.d} × ${P.k} = <b>${c.d*P.k}</b> parça olur.`;renderBars()}
+function doCut(){
+  const c=P.cur[P.cutI];
+  if(c.d*P.k!==P.target){sfx.bad();G.mistakes++;P.miss++;
+    say(`${c.d} × ${P.k} = ${c.d*P.k} parça oldu, ama bize <b>${P.target}</b> parça lazım. ${c.d*P.k<P.target?'Daha çok kes!':'Fazla kestin!'} <small>(İpucu: ${P.target} ÷ ${c.d} = ?)</small>`,'oops','bad');return}
+  sfx.cut();const k=P.k;
+  c.k=k;c.d=c.d*k;c.n0=c.n;c.n=c.n0*k;P.anim={i:P.cutI,k};P.phase='num';
+  renderBars();
+  // payı sor: tablette dolu parçalar da k katına çıktı
+  const right=c.n0*k;const set=new Set([right]);const opts=[right];
+  [c.n0,c.n0+k,right+k,right-1,right+1,c.n0+P.target].forEach(v=>{if(v>=0&&!set.has(v)&&opts.length<3){set.add(v);opts.push(v)}});
+  shuffle(opts);
+  $('#panel').innerHTML=`<h3><span class="tag">Adım 2</span> Dolu parçaları say</h3>
+    <div class="cutbox"><div class="cutq">${frac(c.n0,c.d/k,{k})}<span class="op">=</span>${frac('?',c.d,{q:true})}</div></div>
+    <div class="opts">${opts.map(v=>`<button class="opt" data-n="${v}">${v}</button>`).join('')}</div>`;
+  say(`Şak şak! Her parça <b>${k}</b> parçaya bölündü, artık bir bütün ${c.d} parça. Peki dolu parçalar kaç oldu? (Pay da aynı sayıyla çarpılır!)`,'happy');
+  $('#panel').onclick=e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;
+    if(+b.dataset.n===right){sfx.good();b.classList.add('ok');P.phase='cut';renderBars();
+      say(`Evet! ${c.n0} × ${k} = <b>${right}</b>. ${frac(c.n0,c.d/k)} = ${frac(right,c.d)} — aynı çikolata, sadece daha küçük parçalar.`,'happy','good');
+      renderTicket();setTimeout(goCut,1300)}
+    else{sfx.bad();G.mistakes++;P.miss++;b.classList.add('no');b.disabled=true;
+      say(`Hmm, tablete bak! Payda ${k} ile çarpıldıysa pay da <b>${k}</b> ile çarpılmalı: ${c.n0} × ${k} = ?`,'oops','bad')}};
+}
+
+/* 3) birleştir */
+function goSum(same){
+  P.phase='sum';P.input='';P.ans=numAt(P.terms,P.target);P.cutI=-1;render();
+  const op=P.terms.some(t=>t.s<0)?(P.terms.every((t,i)=>!i||t.s<0)?'çıkar':'topla/çıkar'):'topla';
+  $('#panel').innerHTML=`<h3><span class="tag">Adım ${same?1:3}</span> Birleştir</h3>
+   <div class="sumbox"><div>
+     <div class="expr" style="font-size:1.8rem">${expr(P.cur.map(c=>({...c,whole:false})))}<span class="op">=</span><span class="fr q"><span class="nu"><span class="slot blink" id="slot">?</span></span><span class="de">${P.target}</span></span></div>
+     <p class="note" style="margin-top:10px" id="snote">Payları ${op}, paydayı aynen yaz.</p></div>
+     <div class="keypad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join('')}<button data-k="del" aria-label="sil">⌫</button><button data-k="0">0</button><button data-k="ok" class="ok" aria-label="onayla">✓</button></div>
+   </div>`;
+  say(same?`Bu siparişte paydalar zaten eşit: hepsi <b>${P.target}</b>! Parçalar aynı boyda, direkt birleştirebiliriz. Payda aynen kalır.`
+          :`Bütün tabletler artık <b>${P.target}</b> eş parçalı, parçalar aynı boyda! Şimdi payları ${op}, payda <b>${P.target}</b> aynen kalsın.`,'happy');
+  const press=k=>{if(P.phase!=='sum')return;
+    if(k==='del')P.input=P.input.slice(0,-1);else if(k==='ok')return checkSum();else if(P.input.length<3)P.input=(P.input==='0'?'':P.input)+k;
+    sfx.tap();$('#slot').textContent=P.input||'?';$('#slot').classList.toggle('blink',!P.input);renderTicket()};
+  $('#panel').onclick=e=>{const b=e.target.closest('[data-k]');if(b)press(b.dataset.k)};
+  document.onkeydown=e=>{if(P&&P.phase==='sum'){if(/^[0-9]$/.test(e.key))press(e.key);else if(e.key==='Backspace')press('del');else if(e.key==='Enter')press('ok')}};
+}
+function checkSum(){
+  if(P.input==='')return;
+  if(+P.input!==P.ans){sfx.bad();G.mistakes++;P.miss++;P.wrongSum=(P.wrongSum||0)+1;
+    const parts=P.cur.map((c,i)=>(i?(c.s>0?' + ':' − '):'')+c.n).join('');
+    say(P.wrongSum>1?`Payları hesaplayalım: <b>${parts} = ?</b> Paydaya dokunmuyoruz.`:`Olmadı. Tabletlerdeki dolu parçaları ${P.terms.some(t=>t.s<0)?'birleştirip çıkarılanları düş':'birleştir'}. Payda değişmez!`,'oops','bad');
+    P.input='';$('#slot').textContent='?';$('#slot').classList.add('blink');renderTicket();return}
+  sfx.win();P.phase='done';document.onkeydown=null;render();
+  const pts=P.miss===0?10:5;G.earned+=pts;addCoins(pts);
+  const g=gcd(P.ans,P.target);const notes=[];
+  if(g>1&&P.ans>0)notes.push(`Bonus: ${fracTxt(P.ans,P.target)} sadeleşir → <b>${fracTxt(P.ans/g,P.target/g)}</b>`);
+  if(P.ans>P.target&&P.ans%P.target)notes.push(`Bileşik kesir: ${P.ans}/${P.target} = <b>${Math.floor(P.ans/P.target)} tam ${P.ans%P.target}/${P.target}</b>`);
+  $('#panel').innerHTML=`<div class="donebox"><div><h3>✅ Sipariş tamam!</h3><div class="chips"><span class="chip">+${pts} 🍫</span>${P.miss===0?'<span class="chip">Hatasız!</span>':''}${notes.map(n=>`<span class="chip">${n}</span>`).join('')}</div></div>
+    <button class="btn accent" id="nx">${G.i+1<G.items.length?'Sonraki sipariş →':'Bölümü bitir 🎉'}</button></div>`;
+  say(pick(['Mükemmel paketleme! 📦','Çikolata ustası iş başında! 👩‍🍳','Fabrika alkışlıyor! 👏','Lezzetli bir cevap! 😋']),'happy','good');
+  $('#nx').onclick=()=>{G.i++;next()};$('#nx').focus();
+}
+
+/* ---------- Hata Avcısı ---------- */
+function genClaim(){
+  for(;;){
+    const ts=pick([genOne,genBoth,genSame,genBoth,genWhole])();
+    const L=lcmAll(ts),N=numAt(ts,L);const same=ts[0].d===ts[1].d;const plus=ts[1].s>0;
+    const type=pick(['ok','ok','across','forgot','denadd']);
+    let c;
+    if(type==='ok'){const g=gcd(N,L);c={n:N/g,d:L/g,ok:true}}
+    if(type==='across'&&!same&&plus&&!ts.some(t=>t.whole))c={n:ts[0].n+ts[1].n,d:ts[0].d+ts[1].d,why:'Payları ve paydaları ayrı ayrı toplamak olmaz! Payda parçanın boyunu söyler; farklı boydaki parçalar önce eşitlenmeli.'};
+    if(type==='forgot'&&!same){const n=ts.reduce((a,t)=>a+t.s*t.n,0);if(n>0&&n*1!==N)c={n,d:L,why:'Paydayı genişletti ama <b>payı aynı sayıyla çarpmayı unuttu</b>! Parçaları küçültünce dolu parça sayısı da artar.'}}
+    if(type==='denadd'&&same&&plus)c={n:N,d:L*2,why:'Paydalar eşitse payda <b>aynen kalır</b>, toplanmaz! 1/7 + 1/7, 7’lik iki parça eder: 2/7.'};
+    if(!c)continue;
+    if(!c.ok&&c.n*L===N*c.d)continue;
+    return {terms:ts,claim:c,L,N};
+  }
+}
+function judgeShow(){
+  const it=G.items[G.i];const maxU=Math.max(...it.terms.map(t=>units(t.n,t.d)),units(it.claim.n,it.claim.d),units(it.N,it.L));
+  const row=(lab,n,d,kind,whole)=>`<div class="brow${kind==='res'?' res':''}"><div class="bl">${lab}${frac(n,d,{whole})}</div>${barSVG(n,d,units(n,d),kind,{})}</div>`;
+  shell(`<div class="ticket"><div class="lab">🕵️ Kakao’nun cevabı #${G.i+1}</div><div class="expr">${expr(it.terms)}<span class="op">=</span>${frac(it.claim.n,it.claim.d)}</div></div>
+   <div class="stage"><div class="bars" id="bars" style="--max:${maxU}">${it.terms.map((t,i)=>row(i?`<span class="op">${t.s>0?'+':'−'}</span>`:'',t.n,t.d,t.s>0?'plus':'minus',t.whole)).join('')}
+     ${row('<small>Kakao</small>',it.claim.n,it.claim.d,'res')}</div>
+   <div class="helper" id="helper"></div>
+   <div class="panel" id="panel"><h3>Bu cevap doğru mu?</h3><div class="opts big"><button class="opt" data-j="1">Doğru ✓</button><button class="opt" data-j="0">Yanlış ✗</button></div></div></div>`);
+  document.querySelectorAll('#bars .bar').forEach(s=>s.style.setProperty('--max',maxU));
+  say('Ben hesapladım ama emin değilim… Tabletlere bak: üstteki çikolatalar birleşince alttaki kadar mı ediyor?','think');
+  $('#panel').onclick=e=>{const b=e.target.closest('[data-j]');if(!b)return;
+    const right=(b.dataset.j==='1')===!!it.claim.ok;
+    document.querySelectorAll('[data-j]').forEach(x=>x.disabled=true);b.classList.add(right?'ok':'no');
+    if(right){sfx.good();G.earned+=5;addCoins(5)}else{sfx.bad();G.mistakes++}
+    const ks=it.terms.map(t=>it.L/t.d);
+    const work=`${expr(it.terms,{ks,wholeFrac:true})}<span class="op">=</span>${expr(it.terms.map((t,i)=>T(t.n*ks[i],it.L,t.s)))}<span class="op">=</span>${frac(it.N,it.L)}`;
+    if(!it.claim.ok)$('#bars').insertAdjacentHTML('beforeend',`<div class="brow"><div class="bl"><small>Doğrusu</small>${frac(it.N,it.L)}</div>${barSVG(it.N,it.L,units(it.N,it.L),'plus',{})}</div>`);
+    document.querySelectorAll('#bars .bar').forEach(s=>s.style.setProperty('--max',maxU));
+    const msg=it.claim.ok?(right?'<b>Evet, Kakao haklı!</b> Paydalar eşitlendi, paylar işlendi, payda aynen kaldı.':'<b>Aslında Kakao bu sefer haklıydı!</b> Aşağıdaki çözüme bak: sonuç aynı çıkıyor.')
+      :(right?'<b>Hatayı yakaladın! 🕵️</b> ':'<b>Bu cevap yanlıştı!</b> ')+it.claim.why;
+    say(msg,right?'happy':'oops',right?'good':'bad');
+    $('#panel').insertAdjacentHTML('beforeend',`<div class="ticket" style="margin-top:12px;padding-bottom:30px"><div class="lab">Doğru çözüm</div><div class="expr" style="font-size:1.5rem">${work}</div></div>
+      <div style="text-align:right;margin-top:12px"><button class="btn accent" id="nx">${G.i+1<G.items.length?'Sonraki →':'Bölümü bitir 🎉'}</button></div>`);
+    $('#nx').onclick=()=>{G.i++;next()}};
+}
+
+/* ---------- sonuç ---------- */
+function finish(){
+  document.onkeydown=null;
+  const st=G.mistakes<=1?3:G.mistakes<=4?2:1;
+  DATA.stars[G.L.id]=Math.max(DATA.stars[G.L.id]||0,st);store.save();
+  const idx=LEVELS.indexOf(G.L),nextL=LEVELS[idx+1];
+  $('#app').innerHTML=`<div class="card result">${mascot('happy')}
+    <div class="bigstars">${[1,2,3].map(i=>i<=st?'★':'<span class="off">★</span>').join('')}</div>
+    <h2>${G.L.name} tamamlandı!</h2>
+    <p class="note">Hata sayısı: <b>${G.mistakes}</b> · Kazanılan: <b>${G.earned} 🍫</b></p>
+    <p class="note" style="margin-top:6px">${st===3?'Efsane! Payda eşitleme senin işin.':st===2?'Çok iyi! Bir tur daha atarsan 3 yıldız senin.':'Pratik yaptıkça bıçak elinde hafifler. Tekrar dene!'}</p>
+    <div class="row"><button class="btn" id="again">↻ Tekrar</button><button class="btn" id="map">Bölümler</button>${nextL?`<button class="btn accent" id="nl">Sonraki: ${nextL.name} →</button>`:''}</div></div>`;
+  sfx.win();confetti();
+  $('#again').onclick=()=>start(G.L.id);$('#map').onclick=home;if(nextL)$('#nl').onclick=()=>start(nextL.id);
+}
+
+/* ---------- Hız Turu ---------- */
+const SPEED={timer:null};
+function speedQ(){
+  const ts=pick([genSame,genOne,genBoth,genWhole,genOne,genBoth])();
+  const L=lcmAll(ts),N=numAt(ts,L);const key=(n,d)=>{const g=gcd(n,d);return n/g+'/'+d/g};
+  const opts=[{n:N,d:L,ok:true}];const seen=new Set([key(N,L)]);
+  const cands=[];
+  if(!ts.some(t=>t.whole)&&ts[1].s>0)cands.push([ts[0].n+ts[1].n,ts[0].d+ts[1].d]);
+  cands.push([ts.reduce((a,t)=>a+t.s*t.n,0),L],[N,L*2],[N+1,L],[N-1,L],[N+2,L],[N,L+1]);
+  if(ts[1].s<0)cands.push([ts[0].n*(L/ts[0].d)+ts[1].n*(L/ts[1].d),L]);
+  for(const [n,d] of shuffle(cands)){if(opts.length>=4)break;if(n<=0||d<=0)continue;const k=key(n,d);if(seen.has(k))continue;seen.add(k);opts.push({n,d})}
+  return {ts,opts:shuffle(opts)};
+}
+function speedStart(){
+  G={L:LEVELS.find(l=>l.id==='hiz')};const S=Object.assign(SPEED,{score:0,combo:0,left:60,end:Date.now()+60000,right:0,wrong:0});
+  $('#app').innerHTML=`<div class="gbar"><button class="icon-btn" id="back" aria-label="Bölümlere dön">←</button><h2>⚡ Hız Turu</h2>
+    <span class="pill">⏱ <span id="tl">60</span> sn</span><span class="pill">Puan <b id="sc">0</b></span></div>
+    <div class="card"><div class="timer"><i id="tb"></i></div><div class="combo" id="cb">&nbsp;</div>
+    <div class="expr big-q" id="sq"></div><div class="opts big" id="so" style="justify-content:center"></div>
+    <p class="note" style="text-align:center;margin-top:14px">Rekor: <b>${DATA.best||0}</b> · Seri yaptıkça puan katlanır!</p></div>`;
+  $('#back').onclick=home;
+  clearInterval(S.timer);S.timer=setInterval(()=>{S.left=Math.max(0,(S.end-Date.now())/1000);$('#tl').textContent=Math.ceil(S.left);$('#tb').style.width=(S.left/60*100)+'%';if(S.left<=0)speedEnd()},200);
+  speedNext();
+}
+function speedNext(){
+  const q=speedQ();SPEED.q=q;
+  $('#sq').innerHTML=expr(q.ts)+`<span class="op">=</span>${frac('?','?',{q:true})}`;
+  $('#so').innerHTML=q.opts.map((o,i)=>`<button class="opt" data-i="${i}">${frac(o.n,o.d)}</button>`).join('');
+  $('#so').onclick=e=>{const b=e.target.closest('.opt');if(!b||SPEED.left<=0)return;const o=q.opts[+b.dataset.i];
+    document.querySelectorAll('#so .opt').forEach(x=>x.disabled=true);
+    if(o.ok){SPEED.combo++;SPEED.right++;const pts=10*Math.min(5,1+Math.floor(SPEED.combo/3));SPEED.score+=pts;sfx.good();b.classList.add('ok');
+      $('#cb').textContent=SPEED.combo>=3?`🔥 Seri ×${Math.min(5,1+Math.floor(SPEED.combo/3))}  (+${pts})`:`+${pts}`}
+    else{SPEED.combo=0;SPEED.wrong++;sfx.bad();b.classList.add('no');q.opts.forEach((x,i)=>x.ok&&$(`#so .opt[data-i="${i}"]`).classList.add('ok'));$('#cb').textContent='Seri bozuldu! 💥'}
+    $('#sc').textContent=SPEED.score;setTimeout(()=>SPEED.left>0&&speedNext(),o.ok?450:1300)};
+}
+function speedEnd(){
+  clearInterval(SPEED.timer);const rec=SPEED.score>(DATA.best||0);if(rec)DATA.best=SPEED.score;const c=Math.round(SPEED.score/10);addCoins(c);
+  $('#app').innerHTML=`<div class="card result">${mascot('happy')}<h2>${rec?'Yeni rekor! 🏆':'Süre bitti!'}</h2>
+   <p class="note">Puan: <b>${SPEED.score}</b> · Doğru: <b>${SPEED.right}</b> · Yanlış: <b>${SPEED.wrong}</b> · +${c} 🍫</p>
+   <div class="row"><button class="btn accent" id="again">↻ Tekrar</button><button class="btn" id="map">Bölümler</button></div></div>`;
+  sfx.win();if(rec)confetti();$('#again').onclick=speedStart;$('#map').onclick=home;
+}
+
+home();
+</script>
+</body>
+</html>

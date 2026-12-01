@@ -19,3 +19,28 @@ Kurulum gerekmez. `index.html` dosyasını bir tarayıcıda açmak yeterli (bilg
 Bir oyuna doğrudan gitmek için adresin sonuna `#cokgen`, `#kosegen`, `#siniflandir`, `#aci` ya da `#cember` eklenebilir.
 
 En iyi skorlar tarayıcının kendi hafızasında saklanır.
+
+---
+
+# Kesir Fabrikası (6. sınıf)
+
+`kesir-fabrikasi.html`: kesirlerde **toplama-çıkarma ve payda eşitleme** için çikolata fabrikası temalı oyun.
+Kesirler çikolata tabletleriyle gösterilir. Paydayı eşitlemek, her kareyi bıçakla eş parçalara bölmek demektir.
+
+Her siparişte üç adım var:
+1. **Ortak payda avı**: Paydaların katları satır satır gösterilir. Öğrenci hepsinde ortak geçen sayıya dokunur (en küçük ortak kat ⭐ bonus verir).
+2. **Bıçak makinesi**: Her tabletin parçalarını kaça böleceğini seçer, kesimi görür. Sonra yeni payı bulur (pay da aynı sayıyla çarpılır).
+3. **Birleştir**: Payları toplar ya da çıkarır, payda aynen kalır. Ekrandaki çözüm, kitaptaki gibi `(k)` notlarıyla yazılır.
+
+| # | Bölüm | Konu |
+|---|-------|------|
+| 1 | Eş Dilimler | Paydaları eşit kesirler |
+| 2 | Tek Bıçak | Paydalardan biri diğerinin katı |
+| 3 | Çift Bıçak | İki paydayı da genişletme |
+| 4 | Tam Sayı Kalıpları | Tam sayı ± kesir (3 = 3/1) |
+| 5 | Üçlü Karışım | Üç kesirle işlem |
+| 6 | Hata Avcısı | Sık yapılan hataları yakalama (payları ve paydaları ayrı ayrı toplamak gibi) |
+| 7 | Kitaptaki Sorular | Ders kitabındaki 4. sorunun a–f şıkları |
+| 8 | Hız Turu | 60 saniyelik çoktan seçmeli yarış |
+
+Yıldızlar, çikolata puanı ve Hız Turu rekoru tarayıcıda saklanır.
