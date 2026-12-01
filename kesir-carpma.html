@@ -1,0 +1,806 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kesrin Kesri</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+/* 6. sınıf: Problemlerde kesirlerle çarpma. Tek dosya, kurulum yok. */
+:root{
+  --paper:#f3f6fb; --grid:rgba(47,91,211,.075); --card:#ffffff; --ink:#1b2742; --muted:#56637e; --line:#d5deeb;
+  --blue:#2f5bd3; --blue-soft:rgba(47,91,211,.1); --on-blue:#ffffff;
+  --mark:#dc4334; --fill:#f2bf2f;
+  --y:#f7d564; --y-ink:#7a5a00; --g:#2fa865; --g-soft:#bfe8cf; --used:#c3cad6;
+  --good:#127346; --good-bg:#dcf2e6; --bad:#b3301e; --bad-bg:#fbe3de;
+  --shadow:0 1px 0 rgba(27,39,66,.05), 0 10px 24px -16px rgba(27,39,66,.35);
+  --font-display:"Baloo 2","Trebuchet MS",system-ui,sans-serif;
+  --font-body:"Nunito","Segoe UI",system-ui,sans-serif;
+  --r:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#10172a; --grid:rgba(127,162,255,.07); --card:#18223a; --ink:#e6ecf8; --muted:#9aa8c3; --line:#2b3954;
+    --blue:#82a4ff; --blue-soft:rgba(130,164,255,.14); --on-blue:#0f1830;
+    --mark:#ff705f; --fill:#e9b92c;
+    --y:#8a6d12; --y-ink:#ffe08a; --g:#3cc17a; --g-soft:#1f5a3c; --used:#3a4660;
+    --good:#56d394; --good-bg:rgba(86,211,148,.14); --bad:#ff7d6c; --bad-bg:rgba(255,125,108,.14);
+    --shadow:0 1px 0 rgba(0,0,0,.2), 0 10px 24px -16px rgba(0,0,0,.6);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#10172a; --grid:rgba(127,162,255,.07); --card:#18223a; --ink:#e6ecf8; --muted:#9aa8c3; --line:#2b3954;
+  --blue:#82a4ff; --blue-soft:rgba(130,164,255,.14); --on-blue:#0f1830;
+  --mark:#ff705f; --fill:#e9b92c;
+  --y:#8a6d12; --y-ink:#ffe08a; --g:#3cc17a; --g-soft:#1f5a3c; --used:#3a4660;
+  --good:#56d394; --good-bg:rgba(86,211,148,.14); --bad:#ff7d6c; --bad-bg:rgba(255,125,108,.14);
+  --shadow:0 1px 0 rgba(0,0,0,.2), 0 10px 24px -16px rgba(0,0,0,.6);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; color:var(--ink); font-family:var(--font-body); font-size:17px; line-height:1.5;
+  background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:22px 22px;
+}
+h1,h2,h3{font-family:var(--font-display);line-height:1.1;text-wrap:balance;margin:0;font-weight:800}
+p{margin:0}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:1040px;margin:0 auto;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:20px 56px}
+.eyebrow{font-weight:800;font-size:.78rem;letter-spacing:.09em;text-transform:uppercase;color:var(--blue)}
+
+/* Kesir yazımı */
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-weight:800;line-height:1.05;margin:0 .12em;font-variant-numeric:tabular-nums}
+.fr>span{padding:0 .18em}
+.fr>span:first-child{border-bottom:2px solid currentColor}
+.mx{display:inline-flex;align-items:center;font-weight:800}
+
+/* Ana sayfa */
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:center;padding-block:8px 24px}
+.hero-text{display:grid;gap:12px}
+.hero h1{font-size:clamp(2.6rem,6.4vw,4.2rem);letter-spacing:-.015em}
+.hero h1 span{background:linear-gradient(transparent 60%, var(--y) 60%, var(--y) 92%, transparent 92%)}
+.lead{font-size:1.1rem;color:var(--muted);max-width:52ch}
+.rule{background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:16px 20px;box-shadow:var(--shadow);display:grid;gap:10px}
+.rule h3{font-size:1.25rem;color:var(--mark)}
+.rule ul{margin:0;padding-left:1.1em;display:grid;gap:10px}
+.rule li{line-height:2.1}
+.topics h2{font-size:1.5rem;margin:8px 0 12px}
+.topic-list{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.topic{
+  display:grid;grid-template-columns:2.2rem minmax(0,1fr) auto;gap:18px;align-items:center;width:100%;text-align:left;
+  background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:14px 20px;cursor:pointer;box-shadow:var(--shadow);
+  transition:border-color .15s, transform .15s;
+}
+.topic:hover{border-color:var(--blue);transform:translateY(-2px)}
+.tnum{font-family:var(--font-display);font-weight:800;font-size:2.3rem;color:var(--blue);text-align:center;line-height:1}
+.ttext{display:grid;gap:2px;min-width:0}
+.tsub{font-weight:800;color:var(--mark);font-size:.78rem;letter-spacing:.07em;text-transform:uppercase}
+.tname{font-family:var(--font-display);font-weight:800;font-size:1.4rem;line-height:1.15}
+.tdesc{color:var(--muted)}
+.tmeta{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.tbest{font-size:.85rem;color:var(--muted)}
+.play-pill{background:var(--blue);color:var(--on-blue);font-weight:800;border-radius:999px;padding:6px 18px}
+.stars{font-size:1.25rem;letter-spacing:2px;line-height:1;color:var(--fill)}
+.stars .off{color:var(--line)}
+.foot{margin-top:26px;color:var(--muted);font-size:.92rem;max-width:70ch}
+@media (max-width:760px){ .hero{grid-template-columns:1fr} }
+@media (max-width:620px){
+  .topic{grid-template-columns:auto minmax(0,1fr);gap:10px 14px;padding:14px 16px}
+  .tmeta{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between}
+}
+
+/* Oyun ekranı */
+.gamebar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding-block:4px 16px}
+.back{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:6px 16px;font-weight:800;cursor:pointer}
+.back:hover{border-color:var(--blue)}
+.gtitle{flex:1 1 220px;min-width:0;display:grid}
+.gtitle h2{font-size:1.6rem}
+.progress{display:flex;gap:4px;flex-wrap:wrap}
+.progress i{width:16px;height:9px;border-radius:5px;background:var(--line)}
+.progress i.now{background:var(--blue)}
+.progress i.ok{background:var(--g)}
+.progress i.meh{background:var(--fill)}
+.score{font-weight:800;font-variant-numeric:tabular-nums}
+.stage{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start}
+.stage.nofig{grid-template-columns:minmax(0,760px);justify-content:center}
+.fig{background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:12px;box-shadow:var(--shadow);position:sticky;top:12px}
+.fig svg{display:block;width:100%;height:auto;touch-action:manipulation}
+.panel{display:grid;gap:12px;min-width:0}
+.card{background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:14px 18px;box-shadow:var(--shadow)}
+.problem{font-size:1.12rem;font-weight:700;line-height:2.1}
+.problem .q{display:block;margin-top:4px;color:var(--blue)}
+.step{display:grid;gap:12px}
+.step .lab{font-weight:800;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--mark)}
+.step .say{line-height:2.1}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.stepper{display:inline-flex;align-items:center;border:2px solid var(--line);border-radius:12px;overflow:hidden;background:var(--paper)}
+.stepper button{border:0;background:transparent;width:46px;height:44px;font-size:1.5rem;font-weight:800;cursor:pointer}
+.stepper button:hover{background:var(--blue-soft)}
+.stepper output{min-width:44px;text-align:center;font-family:var(--font-display);font-size:1.5rem;font-weight:800}
+.btn{border:0;border-radius:12px;padding:11px 22px;font-weight:800;font-size:1.05rem;cursor:pointer}
+.btn.primary{background:var(--blue);color:var(--on-blue)}
+.btn.ghost{background:transparent;border:2px solid var(--line)}
+.btn.ghost:hover{border-color:var(--blue)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.opt{background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:10px 12px;font-weight:800;font-size:1.15rem;cursor:pointer;min-height:64px;display:flex;align-items:center;justify-content:center;gap:2px;flex-wrap:wrap}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt.no{border-color:var(--bad);background:var(--bad-bg);opacity:.75}
+.opt.yes{border-color:var(--good);background:var(--good-bg)}
+.opt:disabled{cursor:default}
+.num{width:7.5ch;padding:9px 10px;border:2px solid var(--line);border-radius:12px;background:var(--paper);font-size:1.3rem;font-weight:800;text-align:center}
+.num:focus{border-color:var(--blue);outline:none}
+.fin{display:inline-flex;flex-direction:column;align-items:center;gap:4px}
+.fin .num{width:5ch;padding:5px}
+.fin hr{width:100%;border:0;border-top:3px solid var(--ink);margin:0}
+.fb{border-radius:12px;padding:10px 14px;font-weight:700;line-height:2}
+.fb:empty{display:none}
+.fb.good{background:var(--good-bg);color:var(--good)}
+.fb.bad{background:var(--bad-bg);color:var(--bad)}
+.fb.info{background:var(--blue-soft)}
+.explain{border-color:var(--g);display:grid;gap:10px;line-height:2.1}
+.explain h3{font-size:1.25rem;color:var(--good)}
+.log{margin:0;padding-left:1.2em;color:var(--muted);line-height:2}
+.log b{color:var(--ink)}
+.k{border-radius:6px;transition:background .2s}
+.k.shown{background:var(--blue-soft);box-shadow:inset 0 -3px 0 var(--mark);position:relative}
+.k.shown::after{content:attr(data-op);position:absolute;left:50%;transform:translateX(-50%);bottom:-1.45em;font-size:.72rem;color:var(--mark);font-weight:800;line-height:1;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.88rem;color:var(--muted);margin-top:6px;padding-inline:4px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px;border:1px solid var(--ink)}
+@media (max-width:820px){
+  .stage{grid-template-columns:1fr}
+  .fig{position:static}
+}
+
+/* SVG */
+.sv-out{fill:none;stroke:var(--ink);stroke-width:3}
+.sv-cell{fill:var(--card);stroke:var(--ink);stroke-width:1.5}
+.sv-cell.thin{stroke-dasharray:5 4;stroke-width:1.2}
+.sv-cell.y{fill:var(--y)}
+.sv-cell.g{fill:var(--g)}
+.sv-cell.used{fill:var(--used)}
+.tap{cursor:pointer}
+.tap:hover{filter:brightness(.93)}
+.sv-t{fill:var(--ink);font-family:var(--font-body);font-weight:800;text-anchor:middle;dominant-baseline:middle}
+.sv-t.m{fill:var(--muted);font-weight:700}
+.sv-t.w{fill:#fff}
+.sv-t.r{fill:var(--mark)}
+.sv-zoom{fill:var(--g-soft);opacity:.55;stroke:none}
+.sv-zoom.y{fill:var(--y);opacity:.35}
+.sv-brace{fill:none;stroke:var(--mark);stroke-width:2.5}
+
+/* Giriş & bitiş */
+.intro{display:grid;gap:14px;max-width:760px;margin:0 auto}
+.intro .card{display:grid;gap:10px;line-height:2}
+.intro h3{font-size:1.3rem}
+.end{display:grid;gap:14px;justify-items:center;text-align:center;max-width:560px;margin:20px auto}
+.end .big{font-family:var(--font-display);font-size:3.4rem;font-weight:800;line-height:1}
+.end .stars{font-size:2.6rem}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+.confetti i{position:absolute;top:-30px;width:16px;height:16px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@media (prefers-reduced-motion: reduce){ .confetti{display:none} .topic{transition:none} }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+"use strict";
+/* ---------- yardımcılar ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const gcd = (a, b) => b ? gcd(b, a % b) : a;
+const fmt = n => Number(n).toLocaleString("tr-TR");
+const F = (n, d) => `<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const MX = (w, n, d) => `<span class="mx">${w}${F(n, d)}</span>`;
+// Ders kitabındaki gibi ek, paydanın okunuşuna göre: 0 = -nin, 1 = -si, 2 = -sini
+const SUF = { 2: ["sinin", "si", "sini"], 3: ["ünün", "ü", "ünü"], 4: ["ünün", "ü", "ünü"], 5: ["inin", "i", "ini"], 6: ["sının", "sı", "sını"],
+  7: ["sinin", "si", "sini"], 8: ["inin", "i", "ini"], 9: ["unun", "u", "unu"], 10: ["unun", "u", "unu"] };
+const FS = (n, d, k) => F(n, d) + "’" + SUF[d][k];
+const simp = (n, d) => { const g = gcd(n, d); return [n / g, d / g]; };
+const fracEq = (n, d) => { const [a, b] = simp(n, d); return (a !== n ? ` = ${F(a, b)}` : ""); };
+function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
+
+/* ---------- oyun listesi ---------- */
+const GAMES = [
+  { id: "alan", sub: "Kesrin kesri", name: "Bahçe Planı", n: 6,
+    desc: "Alanı kendin böl ve boya: önce bütünün bir kesri, sonra o parçanın bir kesri. Çarpmanın nereden geldiğini gör.",
+    intro: `<h3>Nasıl oynanır?</h3>
+      <p>1. Bütünü eşit <b>sütunlara</b> böl, ilk kesir kadarını <b style="color:var(--y-ink)">sarıya</b> boya.</p>
+      <p>2. Yalnız sarı kısmı eşit <b>satırlara</b> böl, ikinci kesir kadarını seç. Kesişen yer <b style="color:var(--g)">yeşil</b> olur.</p>
+      <p>3. Yeşil kısım bütünün kaçta kaçı? Küçük parçaları say!</p>`,
+    make: makeAlan, play: playAlan },
+  { id: "serit", sub: "Bir miktarın kesri", name: "Şerit Ustası", n: 6,
+    desc: "600 ml’nin yarısının 2/5’i kaç ml? Şeridi böl, bir parçayı hesapla, gereken parçaları seç.",
+    intro: `<h3>Nasıl oynanır?</h3>
+      <p>Bir miktarın kesrini bulmak için: <b>paydaya göre eşit parçalara böl</b> → <b>bir parçanın değerini bul</b> → <b>pay kadar parça al</b>.</p>
+      <p>“…’nin …’si” varsa bu işi iki kez yaparsın: ikinci şerit, ilk seçtiğin kısımdır.</p>
+      <p>“Kalan”, “boş” gibi sözcüklere dikkat: o zaman alınmayan parçaları seçersin.</p>`,
+    make: makeSerit, play: playSerit },
+  { id: "dedektif", sub: "Hangi işlem?", name: "Problem Dedektifi", n: 10,
+    desc: "Problemi oku, ipucu sözcükleri yakala: çarpma mı, toplama mı, “kalan” mı? Doğru işlemi seç, sonra sonucu bul.",
+    intro: `<h3>Nasıl oynanır?</h3>
+      <p>Her problemde önce <b>doğru işlemi</b> seç, sonra <b>sonucu</b> seç.</p>
+      <p>İpucu: “<b>…’nin …’si</b>” = <b>çarp</b>. “Kalan / boş kısım” = önce <b>1’den çıkar</b>. “Toplam / ikisi birlikte” = <b>topla</b>.</p>`,
+    make: makeDedektif, play: playDedektif },
+  { id: "tersine", sub: "Parçadan bütüne", name: "Tersine Düşün", n: 6,
+    desc: "Yolun 1/3’ünün 2/5’i 20 km ise yolun tamamı kaç km? Şerit modelinde geriye doğru git.",
+    intro: `<h3>Nasıl oynanır?</h3>
+      <p>Bu kez parçanın değeri belli, <b>bütün</b> soruluyor.</p>
+      <p>Bilinen parçalardan <b>bir parçaya</b>, bir parçadan <b>tamamına</b> geri dön: önce böl, sonra çarp.</p>`,
+    make: makeTersine, play: playTersine },
+];
+
+/* ---------- ana sayfa ---------- */
+function starsHTML(s) { return `<span class="stars" aria-label="${s} yıldız">${[1, 2, 3].map(i => i <= s ? "★" : `<span class="off">★</span>`).join("")}</span>`; }
+function heroFig() {
+  // 2/3 × 1/2 alan modeli
+  let s = `<svg viewBox="0 0 300 200" role="img" aria-label="Alan modeli: üçte ikinin yarısı">`;
+  const X = 10, Y = 10, W = 280, H = 180, cw = W / 3, rh = H / 2;
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) {
+    const c = i < 2 ? (j === 0 ? "g" : "y") : "";
+    s += `<rect class="sv-cell ${c} ${i < 2 ? "" : "thin"}" x="${X + i * cw}" y="${Y + j * rh}" width="${cw}" height="${rh}"/>`;
+  }
+  s += `<rect class="sv-out" x="${X}" y="${Y}" width="${W}" height="${H}"/></svg>`;
+  return s;
+}
+function renderHome() {
+  setHash("");
+  const best = store("kk-best") || {};
+  app.innerHTML = `
+  <section class="hero">
+    <div class="hero-text">
+      <span class="eyebrow">6. sınıf · Kesirlerle çarpma</span>
+      <h1>Kesrin <span>Kesri</span></h1>
+      <p class="lead">Bir problemde “<b>…’nin …’si</b>” gördüğünde neden çarparız? Dört oyunda bölerek, boyayarak ve geri giderek keşfet.</p>
+    </div>
+    <div class="rule">
+      <h3>Problemlerde çarpma</h3>
+      <ul>
+        <li>Bir yolun ${FS(1, 2, 0)} ${FS(3, 4, 1)} → ${F(1, 2)} × ${F(3, 4)}</li>
+        <li>Bir karpuzun yarısının ${FS(2, 5, 1)} → ${F(1, 2)} × ${F(2, 5)}</li>
+        <li>600 ml’nin ${FS(1, 2, 1)} → 600 × ${F(1, 2)}</li>
+      </ul>
+      <div style="max-width:220px">${heroFig()}</div>
+      <p style="color:var(--muted);font-size:.95rem">Sarı: ${F(2, 3)} · Yeşil: ${F(2, 3)}’ünün ${F(1, 2)}’si = ${F(2, 6)}</p>
+    </div>
+  </section>
+  <section class="topics">
+    <h2>Oyunlar</h2>
+    <ul class="topic-list">
+      ${GAMES.map((g, i) => `<li><button class="topic" data-g="${g.id}">
+        <span class="tnum">${i + 1}</span>
+        <span class="ttext"><span class="tsub">${g.sub}</span><span class="tname">${g.name}</span><span class="tdesc">${g.desc}</span></span>
+        <span class="tmeta">${best[g.id] ? starsHTML(best[g.id].stars) + `<span class="tbest">En iyi: ${best[g.id].score}/${g.n * 3}</span>` : ""}<span class="play-pill">Oyna</span></span>
+      </button></li>`).join("")}
+    </ul>
+  </section>
+  <p class="foot">Önerilen sıra 1 → 4. Her yanlış denemede ipucu çıkar; tekrar deneyebilirsin. Bir soruyu ilk denemede bilirsen 3 puan alırsın.</p>`;
+  app.querySelectorAll(".topic").forEach(b => b.onclick = () => openGame(b.dataset.g));
+  window.scrollTo(0, 0);
+}
+function setHash(h) { try { history.replaceState(null, "", h ? "#" + h : location.pathname + location.search); } catch (e) {} }
+
+/* ---------- oyun çerçevesi ---------- */
+let S = null;
+function openGame(id) {
+  const g = GAMES.find(x => x.id === id); if (!g) return renderHome();
+  setHash(id);
+  app.innerHTML = `${bar(g, false)}
+    <div class="intro"><div class="card">${g.intro}</div><button class="btn primary" id="go" style="justify-self:start">Başla</button></div>`;
+  $(".back").onclick = renderHome;
+  $("#go").onclick = () => { S = { g, rounds: g.make(), i: 0, score: 0, res: [] }; nextRound(); };
+  window.scrollTo(0, 0);
+}
+function bar(g, inGame) {
+  const prog = inGame ? `<div class="progress" aria-label="İlerleme">${S.rounds.map((_, i) => `<i class="${i < S.i ? (S.res[i] === 3 ? "ok" : "meh") : i === S.i ? "now" : ""}"></i>`).join("")}</div>
+    <span class="score">Puan: ${S.score}</span>` : "";
+  return `<div class="gamebar"><button class="back">← Oyunlar</button>
+    <div class="gtitle"><span class="eyebrow">${g.sub}</span><h2>${g.name}</h2></div>${prog}</div>`;
+}
+function nextRound() {
+  if (S.i >= S.rounds.length) return renderEnd();
+  S.miss = 0;
+  app.innerHTML = `${bar(S.g, true)}<div class="stage"><div class="fig"></div><div class="panel"></div></div>`;
+  $(".back").onclick = renderHome;
+  const api = {
+    fig: $(".fig"), panel: $(".panel"),
+    noFig() { $(".stage").classList.add("nofig"); this.fig.remove(); },
+    miss() { S.miss++; },
+    done(html) {
+      const pts = Math.max(1, 3 - S.miss);
+      S.score += pts; S.res[S.i] = pts;
+      $(".score").textContent = "Puan: " + S.score;
+      const box = document.createElement("div");
+      box.className = "card explain";
+      box.innerHTML = `<h3>${pts === 3 ? "Harika, ilk denemede!" : "Tamamlandı!"} +${pts}</h3>${html}
+        <button class="btn primary" style="justify-self:start">${S.i + 1 < S.rounds.length ? "Sonraki soru →" : "Sonucu gör"}</button>`;
+      api.panel.appendChild(box);
+      const b = $(".btn", box); b.onclick = () => { S.i++; nextRound(); };
+      setTimeout(() => { b.focus({ preventScroll: true }); box.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, 50);
+    },
+  };
+  S.g.play(S.rounds[S.i], api);
+  window.scrollTo(0, 0);
+}
+function renderEnd() {
+  const max = S.rounds.length * 3, r = S.score / max, st = r >= .9 ? 3 : r >= .65 ? 2 : 1;
+  const best = store("kk-best") || {};
+  const prev = best[S.g.id];
+  if (!prev || S.score > prev.score) { best[S.g.id] = { score: S.score, stars: st }; store("kk-best", best); }
+  const msg = st === 3 ? "Kesrin kesrini çok iyi anlamışsın!" : st === 2 ? "Güzel! Bir tur daha oynarsan daha da hızlanırsın." : "İyi bir başlangıç. İpuçlarını okuyup tekrar dene.";
+  app.innerHTML = `${bar(S.g, false)}<div class="end card">
+    ${starsHTML(st)}<div class="big">${S.score}/${max}</div><p>${msg}</p>
+    <div class="row" style="justify-content:center"><button class="btn primary" id="again">Tekrar oyna</button><button class="btn ghost" id="home">Oyunlar</button></div></div>`;
+  $(".back").onclick = renderHome; $("#home").onclick = renderHome;
+  $("#again").onclick = () => { S = { g: S.g, rounds: S.g.make(), i: 0, score: 0, res: [] }; nextRound(); };
+  if (st === 3) confetti();
+}
+function confetti() {
+  const box = document.createElement("div"); box.className = "confetti";
+  const cols = ["var(--fill)", "var(--mark)", "var(--blue)", "var(--g)"];
+  for (let i = 0; i < 36; i++) {
+    const s = document.createElement("i");
+    s.style.left = Math.random() * 100 + "%"; s.style.background = pick(cols);
+    s.style.borderRadius = Math.random() < .5 ? "50%" : "3px";
+    s.style.animationDuration = (2.2 + Math.random() * 1.8) + "s"; s.style.animationDelay = (Math.random() * .6) + "s";
+    box.appendChild(s);
+  }
+  document.body.appendChild(box); setTimeout(() => box.remove(), 5000);
+}
+function fb(panel, html, kind) { const e = $(".fb", panel); e.className = "fb " + kind; e.innerHTML = html; }
+function onEnter(input, fn) { input.addEventListener("keydown", e => { if (e.key === "Enter") fn(); }); }
+const readNum = el => { const v = el.value.trim().replace(",", "."); return v === "" ? NaN : Number(v); };
+
+/* =========================================================
+   1. BAHÇE PLANI — alan modeli
+   ========================================================= */
+const ALAN_CTX = [
+  { t: (a, b, c, d) => `Bir bahçenin ${FS(a, b, 1)} sebze alanıdır. Sebze alanının ${FS(c, d, 1)} domatestir.`,
+    w: "Bahçenin", p: "Sebze alanının", y: "sebze alanı", q: "Domates ekili alan bahçenin kaçta kaçıdır?" },
+  { t: (a, b, c, d) => `Bir tablet çikolatanın ${FS(a, b, 1)} fındıklıdır. Ece fındıklı kısmın ${FS(c, d, 2)} yedi.`,
+    w: "Çikolatanın", p: "Fındıklı kısmın", y: "fındıklı kısım", q: "Ece çikolatanın kaçta kaçını yedi?" },
+  { t: (a, b, c, d) => `Bir duvarın ${FS(a, b, 1)} boyandı. Boyanan kısmın ${FS(c, d, 1)} mavidir.`,
+    w: "Duvarın", p: "Boyanan kısmın", y: "boyanan kısım", q: "Duvarın kaçta kaçı mavidir?" },
+  { t: (a, b, c, d) => `Bir yolun ${FS(a, b, 0)} ${FS(c, d, 1)} asfalttır.`,
+    w: "Yolun", p: "Bu kısmın", y: "yolun bu kısmı", q: "Yolun kaçta kaçı asfalttır?" },
+  { t: (a, b, c, d) => `Bir tarlanın ${FS(a, b, 1)} ekilidir. Ekili alanın ${FS(c, d, 1)} buğdaydır.`,
+    w: "Tarlanın", p: "Ekili alanın", y: "ekili alan", q: "Buğday ekili alan tarlanın kaçta kaçıdır?" },
+  { t: (a, b, c, d) => `Bir tepsi kekin ${FS(a, b, 1)} çikolatalıdır. Çikolatalı kekin ${FS(c, d, 1)} satıldı.`,
+    w: "Kekin", p: "Çikolatalı kekin", y: "çikolatalı kek", q: "Satılan çikolatalı kek, bütün kekin kaçta kaçıdır?" },
+];
+function makeAlan() {
+  const easy = shuffle([[1, 2, 1, 2], [1, 3, 1, 2], [1, 2, 1, 3]]).slice(0, 2);
+  const hard = shuffle([[2, 3, 1, 2], [3, 4, 1, 3], [2, 5, 3, 4], [3, 4, 2, 3], [1, 2, 3, 5], [2, 3, 3, 4], [4, 5, 1, 2], [3, 5, 2, 3], [3, 4, 1, 2]]).slice(0, 4);
+  const ctx = shuffle(ALAN_CTX);
+  return [...easy, ...hard].map(([a, b, c, d], i) => ({ a, b, c, d, ctx: ctx[i % ctx.length] }));
+}
+function playAlan(r, api) {
+  const { a, b, c, d, ctx } = r;
+  const st = { phase: 1, cols: 1, sel: new Set(), rows: 1, rsel: new Set() };
+  api.panel.innerHTML = `<div class="card problem">${ctx.t(a, b, c, d)}<span class="q">${ctx.q}</span></div>
+    <div class="card step"></div><div class="fb"></div>`;
+  const stepEl = $(".step", api.panel);
+
+  function draw() {
+    const X = 20, Y = 20, W = 360, H = 240, cw = W / st.cols, rh = H / st.rows;
+    let s = `<svg viewBox="0 0 400 280" role="img" aria-label="Alan modeli">`;
+    for (let i = 0; i < st.cols; i++) {
+      const on = st.sel.has(i), x = X + i * cw;
+      if (st.phase === 1 || (!on && st.phase === 2)) {
+        s += `<rect class="sv-cell ${on ? "y" : ""} ${st.phase === 1 ? "tap" : ""}" data-c="${i}" x="${x}" y="${Y}" width="${cw}" height="${H}"/>`;
+      } else {
+        for (let j = 0; j < st.rows; j++) {
+          const g = on && st.rsel.has(j);
+          s += `<rect class="sv-cell ${g ? "g" : on ? "y" : "thin"} ${on && st.phase === 2 ? "tap" : ""}" data-r="${j}" x="${x}" y="${Y + j * rh}" width="${cw}" height="${rh}"/>`;
+        }
+      }
+    }
+    s += `<rect class="sv-out" x="${X}" y="${Y}" width="${W}" height="${H}"/>`;
+    if (st.phase === 1 && st.cols === 1 && st.sel.size === 0) s += `<text class="sv-t m" x="200" y="140" font-size="18">Bütün</text>`;
+    s += `</svg><div class="legend"><span><i style="background:var(--y)"></i>${ctx.y} (${F(a, b)})</span><span><i style="background:var(--g)"></i>${ctx.y} içindeki ${F(c, d)}</span></div>`;
+    api.fig.innerHTML = s;
+    api.fig.querySelectorAll(".tap").forEach(el => el.onclick = () => {
+      if (st.phase === 1) { const i = +el.dataset.c; st.sel.has(i) ? st.sel.delete(i) : st.sel.add(i); }
+      else { const j = +el.dataset.r; st.rsel.has(j) ? st.rsel.delete(j) : st.rsel.add(j); }
+      draw(); count();
+    });
+  }
+  function count() {
+    const o = $("#cnt", api.panel);
+    if (!o) return;
+    o.textContent = st.phase === 1 ? `Boyalı sütun: ${st.sel.size} / ${st.cols}` : `Seçili satır: ${st.rsel.size} / ${st.rows}`;
+  }
+  function stepper(label) {
+    return `<div class="row"><span>${label}</span><span class="stepper"><button data-s="-1" aria-label="azalt">−</button><output>1</output><button data-s="1" aria-label="artır">+</button></span></div>`;
+  }
+  function wireStepper(get, set) {
+    stepEl.querySelectorAll("[data-s]").forEach(bt => bt.onclick = () => {
+      const v = Math.min(10, Math.max(1, get() + +bt.dataset.s)); set(v);
+      $("output", stepEl).textContent = v; draw(); count();
+    });
+  }
+  function phase1() {
+    stepEl.innerHTML = `<span class="lab">1. adım · İlk kesir</span>
+      <p class="say">${ctx.w} ${FS(a, b, 2)} göster: bütünü eşit sütunlara böl, sonra sütunlara dokunarak boya.</p>
+      ${stepper("Sütun sayısı:")} <span id="cnt" style="color:var(--muted)"></span>
+      <button class="btn primary" style="justify-self:start">Kontrol et</button>`;
+    wireStepper(() => st.cols, v => { st.cols = v; st.sel.clear(); });
+    $(".btn", stepEl).onclick = () => {
+      if (st.cols !== b) { api.miss(); return fb(api.panel, `Payda <b>${b}</b>: bütün <b>${b}</b> eşit parçaya bölünmeli. Sütun sayısını değiştir.`, "bad"); }
+      if (st.sel.size !== a) { api.miss(); return fb(api.panel, `Pay <b>${a}</b>: ${b} parçadan <b>${a}</b> tanesini boyamalısın. Şu an ${st.sel.size} tane boyalı.`, "bad"); }
+      // boyalıları başa topla (görsel düzen)
+      st.sel = new Set([...Array(a).keys()]);
+      st.phase = 2; fb(api.panel, `Doğru! Sarı kısım = bütünün ${F(a, b)}’${SUF[b][1]}. Şimdi bu sarı kısım <b>yeni bütünümüz</b>.`, "good");
+      draw(); phase2();
+    };
+    count();
+  }
+  function phase2() {
+    stepEl.innerHTML = `<span class="lab">2. adım · Kesrin kesri</span>
+      <p class="say">Sadece sarı kısma bak. ${ctx.p} ${FS(c, d, 2)} göster: sarı kısmı eşit satırlara böl, sonra satırlara dokun.</p>
+      ${stepper("Satır sayısı:")} <span id="cnt" style="color:var(--muted)"></span>
+      <button class="btn primary" style="justify-self:start">Kontrol et</button>`;
+    wireStepper(() => st.rows, v => { st.rows = v; st.rsel.clear(); });
+    $(".btn", stepEl).onclick = () => {
+      if (st.rows !== d) { api.miss(); return fb(api.panel, `İkinci kesrin paydası <b>${d}</b>: sarı kısım <b>${d}</b> eşit satıra bölünmeli.`, "bad"); }
+      if (st.rsel.size !== c) { api.miss(); return fb(api.panel, `Pay <b>${c}</b>: ${d} satırdan <b>${c}</b> tanesini seçmelisin.`, "bad"); }
+      st.rsel = new Set([...Array(c).keys()]);
+      st.phase = 3; fb(api.panel, `Doğru! Yeşil kısım, sarı kısmın ${F(c, d)}’${SUF[d][1]}. Satır çizgilerini bütün bahçeye uzattım: şimdi bütün eşit küçük parçalara bölündü.`, "good");
+      draw(); phase3();
+    };
+    count();
+  }
+  function phase3() {
+    stepEl.innerHTML = `<span class="lab">3. adım · Bütüne göre</span>
+      <p class="say">Bütün kaç küçük eşit parçaya bölündü? Kaç tanesi yeşil? <b>Yeşil kısım bütünün kaçta kaçı?</b></p>
+      <div class="row"><span class="fin"><input class="num" id="pn" inputmode="numeric" aria-label="pay" autocomplete="off"><hr><input class="num" id="pd" inputmode="numeric" aria-label="payda" autocomplete="off"></span>
+      <button class="btn primary">Kontrol et</button></div>`;
+    const pn = $("#pn", stepEl), pd = $("#pd", stepEl);
+    const check = () => {
+      const n = readNum(pn), dd = readNum(pd);
+      if (!Number.isInteger(n) || !Number.isInteger(dd) || dd <= 0) return fb(api.panel, "Pay ve paydaya birer doğal sayı yaz.", "info");
+      if (n * b * d !== dd * a * c) {
+        api.miss();
+        return fb(api.panel, dd !== b * d
+          ? `Küçük parçaları say: ${b} sütun ve ${d} satır var. Toplam kaç küçük parça eder? (Payda o olur.)`
+          : `Payda doğru (${b * d}). Şimdi sadece <b>yeşil</b> küçük parçaları say.`, "bad");
+      }
+      st.phase = 4; stepEl.querySelectorAll("input,button").forEach(e => e.disabled = true);
+      fb(api.panel, "Doğru!", "good");
+      api.done(`<p>Bütün <b>${b} sütun × ${d} satır = ${b * d}</b> küçük parçaya bölündü. Yeşil parça sayısı <b>${a} × ${c} = ${a * c}</b>.</p>
+        <p>${F(a, b)} × ${F(c, d)} = ${F(a + " × " + c, b + " × " + d)} = ${F(a * c, b * d)}${fracEq(a * c, b * d)}</p>
+        <p><b>Kural:</b> “…’nin …’si” gördüğünde çarp. Paylar çarpılır (yeşil parça sayısı), paydalar çarpılır (bütündeki küçük parça sayısı).</p>`);
+    };
+    $(".btn", stepEl).onclick = check; onEnter(pn, () => pd.focus()); onEnter(pd, check);
+    setTimeout(() => pn.focus({ preventScroll: true }), 30);
+  }
+  draw(); phase1();
+}
+
+/* =========================================================
+   Şerit çizimi (2. ve 4. oyun)
+   ========================================================= */
+// bar: {n, parts:[{cls, txt}], label, tap, brace:{from,to,txt}}
+function drawBars(top, bot, zoom) {
+  const X = 20, W = 600, H = 56, TY = 44, BY = 184;
+  const h = bot ? 300 : 170;
+  let s = `<svg viewBox="0 0 640 ${h}" role="img" aria-label="Şerit modeli">`;
+  function one(bar, y, id) {
+    const pw = W / bar.n, fs = bar.n > 8 ? 14 : 18;
+    if (bar.label) s += `<text class="sv-t" x="${X + W / 2}" y="${y - 18}" font-size="20">${bar.label}</text>`;
+    bar.parts.forEach((p, i) => {
+      s += `<rect class="sv-cell ${p.cls || ""} ${bar.tap && p.cls !== "used" ? "tap" : ""}" data-bar="${id}" data-i="${i}" x="${X + i * pw}" y="${y}" width="${pw}" height="${H}"/>`;
+      if (p.txt) s += `<text class="sv-t ${p.cls === "g" ? "w" : ""}" x="${X + i * pw + pw / 2}" y="${y + H / 2 + 1}" font-size="${fs}" pointer-events="none">${p.txt}</text>`;
+    });
+    s += `<rect class="sv-out" x="${X}" y="${y}" width="${W}" height="${H}" pointer-events="none"/>`;
+    if (bar.brace) {
+      const x0 = X + bar.brace.from * pw, x1 = X + (bar.brace.to + 1) * pw, yb = y + H + 8;
+      s += `<path class="sv-brace" d="M${x0 + 2} ${yb} v8 H${x1 - 2} v-8"/>`;
+      s += `<text class="sv-t r" x="${(x0 + x1) / 2}" y="${yb + 24}" font-size="18">${bar.brace.txt}</text>`;
+    }
+  }
+  if (bot && zoom) {
+    const pw = W / top.n, x0 = X + zoom[0] * pw, x1 = X + (zoom[1] + 1) * pw;
+    s += `<path class="sv-zoom ${zoom[2] || ""}" d="M${x0} ${TY + H} L${x1} ${TY + H} L${X + W} ${BY} L${X} ${BY} Z"/>`;
+  }
+  one(top, TY, "t");
+  if (bot) one(bot, BY, "b");
+  return s + `</svg>`;
+}
+
+/* =========================================================
+   2. ŞERİT USTASI — bir miktarın kesri
+   ========================================================= */
+function makeSerit() {
+  const pairs = () => pick([[1, 2, 2, 5], [1, 2, 3, 4], [2, 3, 1, 2], [3, 4, 1, 3], [2, 3, 3, 4], [1, 3, 2, 5], [3, 5, 1, 2], [1, 4, 2, 3], [2, 5, 1, 2]]);
+  const T = [
+    () => { const d = pick([3, 4, 5]), n = rnd(1, d - 1), k = pick([5, 10, 15, 20, 25]), W = d * k;
+      return { unit: "TL", W, levels: [{ n, d }], text: `Elif’in ${W} TL’si var. Parasının ${FS(n, d, 2)} kitaba verdi.`, q: "Elif kitaba kaç TL verdi?" }; },
+    () => { const [W, d] = pick([[128, 4], [128, 8], [64, 4], [256, 8], [64, 8]]), n = rnd(1, d - 1);
+      return { unit: "GB", W, levels: [{ n, d, rest: true, used: "dolu" }], text: `${W} GB’lık bir hafıza kartının ${FS(n, d, 1)} doludur.`, q: "Hafıza kartında kaç GB’lık boşluk vardır?" }; },
+    () => { const [a, b, c, d] = pairs(), k = pick([10, 20, 30, 40]), W = b * d * k;
+      return { unit: "ml", W, levels: [{ n: a, d: b }, { n: c, d }], text: `${W} mililitrelik cam silme suyunun ${FS(a, b, 0)} ${FS(c, d, 1)} kullanılmıştır.`, q: "Kullanılan cam suyu kaç mililitredir?" }; },
+    () => { const [a, b, c, d] = pairs(), k = rnd(2, 6), W = b * d * k;
+      return { unit: "öğrenci", W, levels: [{ n: a, d: b }, { n: c, d }], text: `Bir okulda ${W} öğrenci vardır. Öğrencilerin ${FS(a, b, 1)} kızdır. Kız öğrencilerin ${FS(c, d, 1)} gözlüklüdür.`, q: "Kaç kız öğrenci gözlüklüdür?" }; },
+    () => { const [a, b, c, d] = pairs(), k = pick([3, 4, 5, 6, 8, 10]), W = b * d * k;
+      return { unit: "km", W, levels: [{ n: a, d: b }, { n: c, d }], text: `Bir bisikletçi ${W} km’lik yolun ${FS(a, b, 0)} ${FS(c, d, 2)} ilk gün gitti.`, q: "Bisikletçi ilk gün kaç km gitti?" }; },
+    () => { const b = pick([3, 4, 5]), a = rnd(1, b - 1), d = pick([2, 3, 4, 5]), c = rnd(1, d - 1), k = pick([2, 3, 4, 5]), W = b * d * k;
+      return { unit: "sayfa", W, levels: [{ n: a, d: b, rest: true, used: "okundu" }, { n: c, d }], text: `Ali ${W} sayfalık kitabın ${FS(a, b, 2)} okudu. Kalan sayfaların ${FS(c, d, 2)} ertesi gün okudu.`, q: "Ali ertesi gün kaç sayfa okudu?" }; },
+  ];
+  return T.map(f => f());
+}
+function playSerit(r, api) {
+  const L = r.levels.map(l => ({ ...l, A: null, split: false, val: false, sel: new Set(), done: false }));
+  L[0].A = r.W;
+  let li = 0, step = "split";
+  const log = [];
+  const u = r.unit;
+  api.panel.innerHTML = `<div class="card problem">${r.text}<span class="q">${r.q}</span></div>
+    <div class="card step"></div><div class="fb"></div>`;
+  const stepEl = $(".step", api.panel);
+
+  function spec(l, isCur) {
+    const n = l.split ? l.d : 1, parts = [];
+    for (let i = 0; i < n; i++) {
+      const used = l.split && l.rest && i < l.n;
+      parts.push({ cls: used ? "used" : l.sel.has(i) ? "g" : "", txt: used && !l.val ? l.used : l.val ? fmt(l.A / l.d) : "" });
+    }
+    const bar = { n, parts, label: `${fmt(l.A)} ${u}`, tap: isCur && step === "take" };
+    if (l.done) { const idx = [...l.sel].sort((x, y) => x - y); bar.brace = { from: idx[0], to: idx[idx.length - 1], txt: `${fmt(l.R)} ${u}` }; }
+    return bar;
+  }
+  function draw() {
+    const top = spec(L[0], li === 0), bot = li >= 1 ? spec(L[1], li === 1) : null;
+    let zoom = null;
+    if (bot) { const idx = [...L[0].sel].sort((x, y) => x - y); zoom = [idx[0], idx[idx.length - 1]]; }
+    if (bot && top.brace) top.brace = null; // üstteki sonuç alttaki şeridin etiketi oldu
+    api.fig.innerHTML = drawBars(top, bot, zoom) +
+      `<div class="legend"><span><i style="background:var(--g)"></i>seçilen parçalar</span>${L.some(l => l.rest) ? `<span><i style="background:var(--used)"></i>${L.find(l => l.rest).used}</span>` : ""}</div>`;
+    api.fig.querySelectorAll(".tap").forEach(el => el.onclick = () => {
+      const l = L[li], i = +el.dataset.i;
+      if (l.rest && i < l.n) return;
+      l.sel.has(i) ? l.sel.delete(i) : l.sel.add(i); draw();
+    });
+  }
+  function logHTML() { return log.length ? `<ol class="log">${log.map(x => `<li>${x}</li>`).join("")}</ol>` : ""; }
+  function render() {
+    const l = L[li], A = fmt(l.A);
+    const head = `<span class="lab">${L.length > 1 ? (li + 1) + ". şerit · " : ""}${A} ${u} → ${F(l.n, l.d)}${l.rest ? " (kalanı)" : ""}</span>${logHTML()}`;
+    if (step === "split") {
+      const cand = [...new Set([l.d, l.n > 1 ? l.n : l.d + 2, l.d + 1, l.d > 2 ? l.d - 1 : l.d * 2])].filter(x => x !== l.d);
+      const opts = shuffle([l.d, ...shuffle(cand).slice(0, 2)]);
+      stepEl.innerHTML = `${head}<p class="say">Şerit = <b>${A} ${u}</b>. ${F(l.n, l.d)} kesrini bulmak için şeridi <b>kaç eşit parçaya</b> bölelim?</p>
+        <div class="opts">${opts.map(o => `<button class="opt" data-v="${o}">${o} parça</button>`).join("")}</div>`;
+      stepEl.querySelectorAll(".opt").forEach(bt => bt.onclick = () => {
+        if (+bt.dataset.v !== l.d) { api.miss(); bt.classList.add("no"); bt.disabled = true; return fb(api.panel, `Kesrin <b>paydasına</b> bak: ${F(l.n, l.d)} → ${l.d} eşit parça.`, "bad"); }
+        l.split = true; step = "value"; fb(api.panel, "", ""); draw(); render();
+      });
+    } else if (step === "value") {
+      stepEl.innerHTML = `${head}<p class="say">Şerit ${l.d} eşit parçaya bölündü. <b>Bir parça kaç ${u}?</b></p>
+        <div class="row"><input class="num" inputmode="numeric" autocomplete="off" aria-label="bir parça"> <span>${u}</span><button class="btn primary">Kontrol et</button></div>`;
+      const inp = $("input", stepEl);
+      const check = () => {
+        const v = readNum(inp); if (isNaN(v)) return;
+        if (v !== l.A / l.d) { api.miss(); return fb(api.panel, `${A} ${u}, ${l.d} eşit parçaya paylaştırılıyor: <b>${A} ÷ ${l.d}</b> = ?`, "bad"); }
+        log.push(`Bir parça: <b>${A} ÷ ${l.d} = ${fmt(v)}</b> ${u}`);
+        l.val = true; step = "take"; fb(api.panel, "", ""); draw(); render();
+      };
+      $(".btn", stepEl).onclick = check; onEnter(inp, check);
+      setTimeout(() => inp.focus({ preventScroll: true }), 30);
+    } else if (step === "take") {
+      stepEl.innerHTML = `${head}<p class="say">${l.rest
+        ? `Gri parçalar <b>${l.used}</b> (${F(l.n, l.d)}). Soruda istenen <b>kalan</b> kısım: geriye kalan parçalara dokun.`
+        : `${F(l.n, l.d)} için <b>kaç parça</b> alınır? Şeritteki parçalara dokun.`}</p>
+        <button class="btn primary" style="justify-self:start">Kontrol et</button>`;
+      $(".btn", stepEl).onclick = () => {
+        const need = l.rest ? l.d - l.n : l.n;
+        if (l.sel.size !== need) { api.miss(); return fb(api.panel, l.rest ? `Kalan kısım = ${l.d} parçadan gri olmayanlar: ${l.d} − ${l.n} = ? parça.` : `Pay <b>${l.n}</b>: ${l.n} parça seçilmeli. Şu an ${l.sel.size} seçili.`, "bad"); }
+        l.sel = new Set(l.rest ? [...Array(l.d).keys()].slice(l.n) : [...Array(l.n).keys()]);
+        l.R = need * l.A / l.d; l.done = true;
+        log.push(`${need} parça: <b>${need} × ${fmt(l.A / l.d)} = ${fmt(l.R)}</b> ${u}`);
+        fb(api.panel, "", "");
+        if (li + 1 < L.length) { li++; L[li].A = l.R; step = "split"; draw(); render(); }
+        else { step = "end"; draw(); finish(); }
+      };
+    }
+  }
+  function finish() {
+    stepEl.innerHTML = `<span class="lab">Çözüm yolu</span>${logHTML()}`;
+    const fr = L.map(l => l.rest ? [l.d - l.n, l.d] : [l.n, l.d]);
+    const restNote = L.filter(l => l.rest).map(l => `<p>“Kalan / boş” kısım: 1 − ${F(l.n, l.d)} = ${F(l.d - l.n, l.d)}</p>`).join("");
+    const R = L[L.length - 1].R;
+    api.done(`${restNote}<p><b>${fmt(r.W)} × ${fr.map(([n, d]) => F(n, d)).join(" × ")} = ${fmt(R)} ${u}</b></p>
+      <p>Bir miktarın kesrini bulmak = o miktarı kesirle <b>çarpmak</b>: önce paydaya böl, sonra payla çarp.${L.length > 1 ? " İki kesir varsa bunu iki kez yaparsın — ya da kesirleri çarpıp bir kerede yaparsın." : ""}</p>`);
+  }
+  draw(); render();
+}
+
+/* =========================================================
+   3. PROBLEM DEDEKTİFİ — hangi işlem?
+   ========================================================= */
+const K = (txt, op = "çarp") => `<span class="k" data-op="${op}">${txt}</span>`;
+const DED = [
+  { t: `Bir otomobilin benzin deposunun ${K(FS(2, 3, 0) + " " + FS(1, 2, 1))} doludur. Deponun kaçta kaçı doludur?`,
+    ops: [`${F(2, 3)} × ${F(1, 2)}`, `${F(2, 3)} + ${F(1, 2)}`, `${F(2, 3)} − ${F(1, 2)}`, `${F(1, 2)} + ${F(1, 2)}`],
+    vals: [`${F(1, 3)}`, `${F(7, 6)}`, `${F(1, 6)}`],
+    why: `“${F(2, 3)}’ünün ${F(1, 2)}’si” kesrin kesridir → çarp: ${F(2, 3)} × ${F(1, 2)} = ${F(2, 6)} = ${F(1, 3)}.` },
+  { t: `Bir pastanın ${F(1, 5)}’ini Ayşe, ${F(2, 5)}’ini Ali yedi. ${K("İkisi toplam", "topla")} pastanın ne kadarını yedi?`,
+    ops: [`${F(1, 5)} + ${F(2, 5)}`, `${F(1, 5)} × ${F(2, 5)}`, `${F(2, 5)} − ${F(1, 5)}`, `1 − ${F(2, 5)}`],
+    vals: [`${F(3, 5)}`, `${F(2, 25)}`, `${F(1, 5)}`],
+    why: `Burada “…’nin …’si” yok! İki ayrı parça aynı bütünden alınıyor ve <b>toplam</b> soruluyor → topla: ${F(1, 5)} + ${F(2, 5)} = ${F(3, 5)}.` },
+  { t: `Bir karpuzun ${K("yarısının " + FS(2, 5, 1))} yenmiştir. Karpuzun ne kadarı yenmiştir?`,
+    ops: [`${F(1, 2)} × ${F(2, 5)}`, `${F(1, 2)} + ${F(2, 5)}`, `2 × ${F(2, 5)}`, `${F(1, 2)} − ${F(2, 5)}`],
+    vals: [`${F(1, 5)}`, `${F(9, 10)}`, `${F(4, 5)}`],
+    why: `“Yarısı” = ${F(1, 2)}. Yarısının ${F(2, 5)}’i → ${F(1, 2)} × ${F(2, 5)} = ${F(2, 10)} = ${F(1, 5)}.` },
+  { t: `128 GB’lık bir hafıza kartının ${F(3, 4)}’ü doludur. Hafıza kartında ${K("kaç GB’lık boşluk", "1’den çıkar, çarp")} vardır?`,
+    ops: [`128 × (1 − ${F(3, 4)})`, `128 × ${F(3, 4)}`, `128 − ${F(3, 4)}`, `128 + ${F(1, 4)}`],
+    vals: [`32 GB`, `96 GB`, `64 GB`],
+    why: `Dolu kısım ${F(3, 4)} ise boş kısım 1 − ${F(3, 4)} = ${F(1, 4)}. 128’in ${F(1, 4)}’ü → 128 × ${F(1, 4)} = 32 GB. (128 × ${F(3, 4)} = 96 GB <b>dolu</b> kısımdır.)` },
+  { t: `Bir çikolatanın ${F(1, 4)}’ü yenmiştir. ${K("Kalan çikolatanın da " + FS(1, 5, 1), "kalan × 1/5")} yenirse ${K("çikolatanın ne kadarı yenmiş", "topla")} olur?`,
+    ops: [`${F(1, 4)} + ${F(3, 4)} × ${F(1, 5)}`, `${F(1, 4)} + ${F(1, 5)}`, `${F(1, 4)} × ${F(1, 5)}`, `${F(3, 4)} × ${F(1, 5)}`],
+    vals: [`${F(2, 5)}`, `${F(9, 20)}`, `${F(3, 20)}`],
+    why: `Kalan = 1 − ${F(1, 4)} = ${F(3, 4)}. Kalanın ${F(1, 5)}’i = ${F(3, 4)} × ${F(1, 5)} = ${F(3, 20)}. Toplam yenen = ${F(1, 4)} + ${F(3, 20)} = ${F(5, 20)} + ${F(3, 20)} = ${F(8, 20)} = ${F(2, 5)}.` },
+  { t: `Bir çekirge ilk zıplayışında 90 cm zıplamıştır. İkinci zıplayışında ilk zıplayışının ${K(MX(2, 1, 2) + "’sinin " + FS(1, 3, 1))} kadar zıpladı. İkinci zıplayış kaç cm?`,
+    ops: [`90 × ${F(5, 2)} × ${F(1, 3)}`, `90 × ${F(1, 2)} × ${F(1, 3)}`, `90 × ${F(3, 2)} × ${F(1, 3)}`, `90 + ${F(5, 2)} + ${F(1, 3)}`],
+    vals: [`75 cm`, `15 cm`, `45 cm`],
+    why: `Tam sayılı kesri önce bileşik kesre çevir: ${MX(2, 1, 2)} = ${F("2 × 2 + 1", 2)} = ${F(5, 2)}. Sonra 90 × ${F(5, 2)} = 225, 225 × ${F(1, 3)} = 75 cm.` },
+  { t: `Bir sınıftaki öğrencilerin ${F(3, 5)}’i kızdır. ${K("Kızların " + FS(1, 3, 1))} gözlüklüdür. Sınıfın kaçta kaçı gözlüklü kızdır?`,
+    ops: [`${F(3, 5)} × ${F(1, 3)}`, `${F(3, 5)} + ${F(1, 3)}`, `${F(3, 5)} − ${F(1, 3)}`, `${F(2, 5)} × ${F(1, 3)}`],
+    vals: [`${F(1, 5)}`, `${F(14, 15)}`, `${F(2, 15)}`],
+    why: `“Kızların ${F(1, 3)}’ü” = (sınıfın ${F(3, 5)}’i)nin ${F(1, 3)}’ü → ${F(3, 5)} × ${F(1, 3)} = ${F(3, 15)} = ${F(1, 5)}.` },
+  { t: `Bir bahçenin ${F(2, 7)}’sine domates, ${F(3, 7)}’sine biber ekildi. Bahçenin ${K("ne kadarına ekim yapıldı", "topla")}?`,
+    ops: [`${F(2, 7)} + ${F(3, 7)}`, `${F(2, 7)} × ${F(3, 7)}`, `${F(3, 7)} − ${F(2, 7)}`, `1 − ${F(3, 7)}`],
+    vals: [`${F(5, 7)}`, `${F(6, 49)}`, `${F(1, 7)}`],
+    why: `İki ayrı parça aynı bütünden ekiliyor; biri ötekinin parçası değil → topla: ${F(2, 7)} + ${F(3, 7)} = ${F(5, 7)}.` },
+  { t: `Mert harçlığının ${F(1, 3)}’ünü biriktirdi. ${K("Biriktirdiği paranın " + FS(3, 4, 1))} ile kitap aldı. Kitaba harçlığının kaçta kaçını verdi?`,
+    ops: [`${F(1, 3)} × ${F(3, 4)}`, `${F(1, 3)} + ${F(3, 4)}`, `${F(3, 4)} − ${F(1, 3)}`, `${F(2, 3)} × ${F(3, 4)}`],
+    vals: [`${F(1, 4)}`, `${F(13, 12)}`, `${F(1, 2)}`],
+    why: `Kitap parası, biriktirilen paranın (harçlığın ${F(1, 3)}’ü) ${F(3, 4)}’ü → ${F(1, 3)} × ${F(3, 4)} = ${F(3, 12)} = ${F(1, 4)}.` },
+  { t: `Bir ipin ${K(FS(5, 6, 0) + " " + FS(3, 5, 1))} kesildi. İpin kaçta kaçı kesildi?`,
+    ops: [`${F(5, 6)} × ${F(3, 5)}`, `${F(5, 6)} − ${F(3, 5)}`, `${F(5, 6)} + ${F(3, 5)}`, `${F(3, 5)} × ${F(1, 6)}`],
+    vals: [`${F(1, 2)}`, `${F(7, 30)}`, `${F(1, 10)}`],
+    why: `${F(5, 6)} × ${F(3, 5)} = ${F(15, 30)} = ${F(1, 2)}. İpucu: çarpmadan önce sadeleştirebilirsin (5 ile 5, 3 ile 6).` },
+  { t: `Bir tarlanın ${F(1, 4)}’ü ekildi. ${K("Ekilmeyen kısmın " + F(2, 3) + "’üne", "kalan × 2/3")} mısır ekildi. Tarlanın kaçta kaçına mısır ekildi?`,
+    ops: [`(1 − ${F(1, 4)}) × ${F(2, 3)}`, `${F(1, 4)} × ${F(2, 3)}`, `${F(1, 4)} + ${F(2, 3)}`, `1 − ${F(2, 3)}`],
+    vals: [`${F(1, 2)}`, `${F(1, 6)}`, `${F(11, 12)}`],
+    why: `Ekilmeyen kısım = 1 − ${F(1, 4)} = ${F(3, 4)}. Onun ${F(2, 3)}’ü → ${F(3, 4)} × ${F(2, 3)} = ${F(6, 12)} = ${F(1, 2)}.` },
+  { t: `Bir şişedeki suyun ${F(4, 5)}’i içildi. Şişede ${K("suyun ne kadarı kaldı", "1’den çıkar")}?`,
+    ops: [`1 − ${F(4, 5)}`, `${F(4, 5)} × ${F(1, 5)}`, `${F(4, 5)} + ${F(1, 5)}`, `${F(4, 5)} × 1`],
+    vals: [`${F(1, 5)}`, `${F(4, 25)}`, `${F(4, 5)}`],
+    why: `Bütün = 1. İçilen ${F(4, 5)} ise kalan 1 − ${F(4, 5)} = ${F(5, 5)} − ${F(4, 5)} = ${F(1, 5)}. Burada kesrin kesri yok, çarpmaya gerek yok.` },
+];
+// ilk şık ve ilk değer her zaman doğru olandır; ekranda karıştırılır
+function makeDedektif() { return shuffle(DED).slice(0, 10); }
+function playDedektif(r, api) {
+  api.noFig();
+  api.panel.innerHTML = `<div class="card problem">${r.t}</div>
+    <div class="card step"><span class="lab">1. İşlemi seç</span><div class="opts" id="o1"></div></div>
+    <div class="fb"></div>`;
+  const o1 = $("#o1", api.panel);
+  o1.innerHTML = shuffle(r.ops.map((h, i) => ({ h, i }))).map(o => `<button class="opt" data-i="${o.i}">${o.h}</button>`).join("");
+  o1.querySelectorAll(".opt").forEach(bt => bt.onclick = () => {
+    if (+bt.dataset.i !== 0) {
+      api.miss(); bt.classList.add("no"); bt.disabled = true;
+      return fb(api.panel, hintFor(r, +bt.dataset.i), "bad");
+    }
+    bt.classList.add("yes"); o1.querySelectorAll(".opt").forEach(x => x.disabled = true);
+    api.panel.querySelectorAll(".k").forEach(k => k.classList.add("shown"));
+    fb(api.panel, "Doğru işlem! Problemde işaretlenen sözcüklere bak.", "good");
+    const s2 = document.createElement("div"); s2.className = "card step";
+    s2.innerHTML = `<span class="lab">2. Sonucu seç</span><p class="say">${r.ops[0]} = ?</p><div class="opts" id="o2"></div>`;
+    $(".fb", api.panel).before(s2);
+    const o2 = $("#o2", s2);
+    o2.innerHTML = shuffle(r.vals.map((h, i) => ({ h, i }))).map(o => `<button class="opt" data-i="${o.i}">${o.h}</button>`).join("");
+    o2.querySelectorAll(".opt").forEach(b2 => b2.onclick = () => {
+      if (+b2.dataset.i !== 0) { api.miss(); b2.classList.add("no"); b2.disabled = true; return fb(api.panel, "Hesabı adım adım yeniden yap. Çarparken: paylar çarpılır, paydalar çarpılır; sonra sadeleştir.", "bad"); }
+      b2.classList.add("yes"); o2.querySelectorAll(".opt").forEach(x => x.disabled = true);
+      fb(api.panel, "", "");
+      api.done(`<p>${r.why}</p>`);
+    });
+  });
+}
+function hintFor(r, i) {
+  const op = r.ops[i];
+  if (op.includes("+") && !r.ops[0].includes("+")) return "Toplamak için iki ayrı parçanın birleşmesi gerekir. Burada bir kısım, <b>başka bir kısmın parçası</b> mı? İşaretli olabilecek sözcükleri ara: “…’nin …’si”, “kalanın”.";
+  if (op.includes("×") && r.ops[0].includes("+") && !r.ops[0].includes("×")) return "Bir parça diğerinin parçası değil; ikisi de aynı bütünden alınıyor. “Toplam / ikisi birlikte” ne demek?";
+  if (r.ops[0].includes("1 −")) return "Dikkat: soruda “kalan / boş / ekilmeyen” gibi bir sözcük var mı? Önce bütünden (1’den) çıkarman gerekebilir.";
+  if (op.includes("−")) return "Çıkarma, bir parçayı bütünden ayırmak içindir. Burada “bir kesrin kesri” var mı?";
+  return "Problemi yeniden oku: hangi kesir, hangi bütünün parçası?";
+}
+
+/* =========================================================
+   4. TERSİNE DÜŞÜN — parçadan bütüne
+   ========================================================= */
+function makeTersine() {
+  const R = [];
+  // 1: tek kesir, pay 1
+  { const b = pick([3, 4, 5]), t = pick([8, 12, 15, 20, 25]);
+    R.push({ a: 1, b, V: t, unit: "TL", text: `Bir kumbaradaki paranın ${FS(1, b, 1)} ${t} TL’dir.`, q: "Kumbarada toplam kaç TL vardır?" }); }
+  // 2: tek kesir, pay > 1
+  { const b = pick([4, 5]), a = rnd(2, b - 1), t = pick([6, 8, 10, 12, 15]);
+    R.push({ a, b, V: a * t, unit: "sayfa", text: `Zeynep kitabının ${FS(a, b, 2)} okudu. Okuduğu kısım ${a * t} sayfadır.`, q: "Kitap kaç sayfadır?" }); }
+  // 3: çift kesir, paylar 1
+  { const b = pick([2, 3]), d = pick([3, 4, 5]), k = pick([4, 5, 6, 8, 10]);
+    R.push({ a: 1, b, c: 1, d, V: k, unit: "litre", text: `Bir su deposunun ${FS(1, b, 0)} ${FS(1, d, 1)} ${k} litredir.`, q: "Deponun tamamı kaç litredir?" }); }
+  // 4: kitaptaki soru
+  R.push({ a: 1, b: 3, c: 2, d: 5, V: 20, unit: "km", text: `Ayşe gideceği yolun ${FS(1, 3, 0)} ${FS(2, 5, 2)} gitmiştir. Ayşe toplam 20 km yol gitmiştir.`, q: "Yolun tamamı kaç kilometredir?" });
+  // 5: a = 1, c > 1
+  { const b = pick([2, 4]), d = pick([3, 4, 5]), c = rnd(2, d - 1), k = pick([3, 4, 5, 6]);
+    R.push({ a: 1, b, c, d, V: c * k, unit: "TL", text: `Can harçlığının ${FS(1, b, 0)} ${FS(c, d, 2)} ile top aldı. Top ${c * k} TL’dir.`, q: "Can’ın harçlığı kaç TL’dir?" }); }
+  // 6: a > 1
+  { const [a, b] = pick([[2, 3], [3, 4], [2, 5], [3, 5]]), d = pick([2, 3, 4]), c = rnd(1, d - 1), m = pick([2, 3, 4, 5]);
+    const k = a * m; // alt şeritte bir parça
+    R.push({ a, b, c, d, V: c * k, unit: "km", text: `Bir koşucu parkurun ${FS(a, b, 0)} ${FS(c, d, 2)} koştu. Koştuğu yol ${c * k} km’dir.`, q: "Parkurun tamamı kaç km’dir?" }); }
+  return R;
+}
+function playTersine(r, api) {
+  const { a, b, c, d, V, unit: u } = r, dbl = !!c;
+  const val = {}; // u1: alt bir parça, A: alt tamamı (=bütünün a/b'si), u2: üst bir parça, W: bütün
+  const steps = [];
+  if (dbl) {
+    if (c > 1) steps.push({ k: "u1", ans: V / c, q: `Alt şeritte <b>${c} parça = ${fmt(V)} ${u}</b>. Alt şeritte <b>bir parça</b> kaç ${u}?`, h: `${c} eşit parça ${fmt(V)} ${u} ise bir parça: ${fmt(V)} ÷ ${c}` });
+    steps.push({ k: "A", ans: V / c * d, q: `Alt şerit ${d} parçadan oluşuyor. <b>Alt şeridin tamamı</b> (yani bütünün ${F(a, b)}’${SUF[b][1]}) kaç ${u}?`, h: `Bir parça ${fmt(V / c)} ${u}, ${d} parça: ${fmt(V / c)} × ${d}` });
+  }
+  const A = dbl ? V / c * d : V;
+  if (a > 1) steps.push({ k: "u2", ans: A / a, q: `Üst şeritte <b>${a} parça = ${fmt(A)} ${u}</b>. Üst şeritte <b>bir parça</b> kaç ${u}?`, h: `${fmt(A)} ÷ ${a}` });
+  steps.push({ k: "W", ans: A / a * b, q: `Bütün ${b} eşit parçadan oluşuyor. <b>Tamamı</b> kaç ${u}?`, h: `Bir parça ${fmt(A / a)} ${u}; ${b} parça: ${fmt(A / a)} × ${b}` });
+  let si = 0; const log = [];
+  api.panel.innerHTML = `<div class="card problem">${r.text}<span class="q">${r.q}</span></div><div class="card step"></div><div class="fb"></div>`;
+  const stepEl = $(".step", api.panel);
+
+  function draw() {
+    const top = { n: b, label: val.W ? `Tamamı: ${fmt(val.W)} ${u}` : "Tamamı: ?", parts: [] };
+    const topPart = val.u2 || (a === 1 ? (dbl ? val.A : V) : null);
+    for (let i = 0; i < b; i++) top.parts.push({ cls: i < a ? (dbl ? "y" : "g") : "", txt: topPart != null && (i < a || val.W) ? fmt(topPart) : (val.W ? fmt(val.W / b) : "") });
+    if (!dbl) top.brace = { from: 0, to: a - 1, txt: `${fmt(V)} ${u}` };
+    let bot = null;
+    if (dbl) {
+      const bp = val.u1 || (c === 1 ? V : null);
+      bot = { n: d, label: `bütünün ${a}/${b}’${SUF[b][1]}: ${val.A ? fmt(val.A) + " " + u : "?"}`, parts: [] };
+      for (let i = 0; i < d; i++) bot.parts.push({ cls: i < c ? "g" : "", txt: bp != null && (i < c || val.A) ? fmt(bp) : "" });
+      bot.brace = { from: 0, to: c - 1, txt: `${fmt(V)} ${u}` };
+    }
+    api.fig.innerHTML = drawBars(top, bot, dbl ? [0, a - 1, "y"] : null) +
+      `<div class="legend">${dbl ? `<span><i style="background:var(--y)"></i>bütünün ${F(a, b)}’${SUF[b][1]}</span><span><i style="background:var(--g)"></i>onun ${F(c, d)}’${SUF[d][1]} = ${fmt(V)} ${u}</span>` : `<span><i style="background:var(--g)"></i>bütünün ${F(a, b)}’${SUF[b][1]} = ${fmt(V)} ${u}</span>`}</div>`;
+  }
+  function render() {
+    const s = steps[si];
+    stepEl.innerHTML = `<span class="lab">Adım ${si + 1} / ${steps.length}</span>${log.length ? `<ol class="log">${log.map(x => `<li>${x}</li>`).join("")}</ol>` : ""}
+      <p class="say">${s.q}</p>
+      <div class="row"><input class="num" inputmode="numeric" autocomplete="off" aria-label="cevap"> <span>${u}</span><button class="btn primary">Kontrol et</button></div>`;
+    const inp = $("input", stepEl);
+    const check = () => {
+      const v = readNum(inp); if (isNaN(v)) return;
+      if (v !== s.ans) { api.miss(); return fb(api.panel, `İpucu: ${s.h}`, "bad"); }
+      val[s.k] = v; log.push(`${s.h.replace(/^.*?: /, "")} = <b>${fmt(v)}</b> ${u}`); fb(api.panel, "", ""); draw();
+      si++;
+      if (si < steps.length) render();
+      else {
+        stepEl.innerHTML = `<span class="lab">Çözüm yolu</span><ol class="log">${log.map(x => `<li>${x}</li>`).join("")}</ol>`;
+        const W = val.W;
+        api.done(`<p>Kontrol: ${fmt(W)} × ${F(a, b)}${dbl ? " × " + F(c, d) : ""} = ${fmt(V)} ${u} ✓</p>
+          <p>Parça biliniyorsa geriye git: <b>pay kadar parçaya böl</b> → bir parçayı bul → <b>payda kadar parçayla çarp</b>.${dbl ? " İki kesir varsa bunu iki kez, içten dışa doğru yaparsın." : ""}</p>`);
+      }
+    };
+    $(".btn", stepEl).onclick = check; onEnter(inp, check);
+    setTimeout(() => inp.focus({ preventScroll: true }), 30);
+  }
+  draw(); render();
+}
+
+/* ---------- başlat ---------- */
+const app = $("#app");
+function route() { const h = location.hash.slice(1); GAMES.some(g => g.id === h) ? openGame(h) : renderHome(); }
+window.addEventListener("hashchange", route);
+route();
+</script>
+</body>
+</html>

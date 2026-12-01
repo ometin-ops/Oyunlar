@@ -19,3 +19,18 @@ Kurulum gerekmez. `index.html` dosyasını bir tarayıcıda açmak yeterli (bilg
 Bir oyuna doğrudan gitmek için adresin sonuna `#cokgen`, `#kosegen`, `#siniflandir`, `#aci` ya da `#cember` eklenebilir.
 
 En iyi skorlar tarayıcının kendi hafızasında saklanır.
+
+---
+
+# Kesrin Kesri (`kesir-carpma.html`)
+
+6. sınıf **problemlerde kesirlerle çarpma** konusu için oyunlar. Amaç, öğrencinin “…’nin …’si” ifadesinde **neden çarptığımızı** görerek anlaması.
+
+| # | Oyun | Ne öğretir? |
+|---|------|-------------|
+| 1 | **Bahçe Planı** | Alan modelini öğrenci kendisi kurar: bütünü sütunlara bölüp ilk kesri boyar, sarı kısmı satırlara bölüp ikinci kesri seçer, sonra yeşil kısmın bütünün kaçta kaçı olduğunu sayar. Paylar ve paydalar neden çarpılır, görülür. |
+| 2 | **Şerit Ustası** | Bir miktarın kesri (600 ml’nin 1/2’sinin 2/5’i, 128 GB’ın 3/4’ü doluysa boşluk…): paydaya göre böl → bir parçayı hesapla → pay kadar parça al. “Kalan” soruları da var. |
+| 3 | **Problem Dedektifi** | Sözel problemde doğru işlemi seçme: çarpma / toplama / “kalan” (1’den çıkar) / tam sayılı kesir. Doğru cevaptan sonra ipucu sözcükler “çarp” diye işaretlenir. |
+| 4 | **Tersine Düşün** | Parçadan bütüne: “Yolun 1/3’ünün 2/5’i 20 km ise tamamı kaç km?” şerit modelinde adım adım geri gidilir. |
+
+`kesir-carpma.html` dosyasını tarayıcıda açmak yeterli. Doğrudan bir oyun için adrese `#alan`, `#serit`, `#dedektif` ya da `#tersine` eklenebilir.
