@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zihin Roketi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;700;800&display=swap">
+<style>
+/* VOICE: oyunbaz, cesaretlendirici bir uzay görevi; 5. sınıf öğrencisi pilot, öğretmen kontrol kulesi.
+   IDEA: her zihinden işlem yöntemi bir gezegen; roket gezegenleri dolaşıp yıldız topluyor. Kara tahta = kokpit ekranı.
+   PICTURE: galaksi haritası (gezegen SVG'leri), oyunda sayı doğrusu üzerinde zıplayan roket, düşen meteorlar.
+   COLOUR and TYPE: gece mavisi gökyüzü, roket turuncusu, yıldız sarısı, doğru için turkuaz. Baloo 2 + Nunito.
+   LAYOUT: üstte pilot kartı, altında gezegen ızgarası; oyunda tahta solda, görev paneli sağda; 820px altında alt alta. */
+:root{color-scheme:dark;
+  --bg:#100d2e;--bg2:#1a1550;--card:#211b58;--card2:#2c2573;--ink:#f6f3ff;--muted:#bdb5e6;--line:rgba(255,255,255,.13);
+  --orange:#ff7a3d;--yellow:#ffd23f;--teal:#2fe0c0;--pink:#ff5d8f;--bad:#ff6b6b;--blue:#39d0ff;
+  --fd:"Baloo 2","Trebuchet MS",system-ui,sans-serif;--fb:"Nunito","Segoe UI",system-ui,sans-serif;--r:20px}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;color:var(--ink);font:17px/1.5 var(--fb);overflow-x:clip;
+  background:radial-gradient(1200px 600px at 80% -10%,#3a2a8a 0,transparent 60%),radial-gradient(900px 500px at -10% 110%,#0f3a6a 0,transparent 60%),var(--bg);background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.8;
+  background-image:radial-gradient(1.5px 1.5px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 90px 120px,#fff,transparent),radial-gradient(2px 2px at 160px 60px,#ffe9a8,transparent),radial-gradient(1px 1px at 230px 170px,#fff,transparent),radial-gradient(1.5px 1.5px at 300px 90px,#bfe9ff,transparent);
+  background-size:340px 220px}
+h1,h2,h3{font-family:var(--fd);line-height:1.05;margin:0;text-wrap:balance}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+.wrap{position:relative;max-width:1140px;margin:0 auto;padding:18px max(16px,4vw) 48px}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--r);box-shadow:0 18px 40px -24px #000}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 22px;border-radius:14px;font-weight:800;font-size:17px;background:var(--orange);color:#24103a;box-shadow:0 4px 0 #b84a17;transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b84a17}
+.btn.ghost{background:var(--card2);color:var(--ink);box-shadow:0 4px 0 #120e38;border:1px solid var(--line)}
+.btn.teal{background:var(--teal);color:#062a26;box-shadow:0 4px 0 #128a74}
+.star{width:22px;height:22px;flex:none}
+
+/* --- ana sayfa --- */
+.pilot{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px;align-items:center;padding:20px 24px;margin-bottom:26px}
+.logo{width:74px;height:96px;animation:float 3s ease-in-out infinite}
+.pilot h1{font-size:clamp(34px,5vw,52px);color:var(--yellow)}
+.pilot .sub{color:var(--muted);font-weight:700}
+.rank{text-align:right}
+.rank b{font-family:var(--fd);font-size:24px;display:block}
+.bar{height:12px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:6px;width:200px;max-width:100%;margin-left:auto}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--yellow),var(--orange));border-radius:9px}
+.tot{display:inline-flex;align-items:center;gap:6px;font-weight:800;color:var(--yellow)}
+.gal{margin:0 0 26px}
+.gal h2{font-size:26px;margin:0 0 4px}
+.gal .hint{color:var(--muted);margin-bottom:14px}
+.planets{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.pl{display:flex;flex-direction:column;align-items:center;text-align:center;padding:14px 14px 16px;transition:transform .15s,border-color .15s;position:relative}
+.pl:hover{transform:translateY(-4px);border-color:rgba(255,210,63,.6)}
+.pl svg.pp{width:110px;height:110px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.5))}
+.pl:hover svg.pp{animation:spin 1.2s ease-in-out}
+.pl h3{font-size:22px;margin-top:4px}
+.pl p{color:var(--muted);font-size:15px;line-height:1.35;margin-top:4px;min-height:40px}
+.pl .stars{display:flex;gap:4px;margin-top:10px}
+.pl .tag{position:absolute;top:12px;left:12px;font-size:13px;font-weight:800;background:rgba(255,255,255,.1);border-radius:20px;padding:2px 10px;color:var(--muted)}
+.pl.boss{border-color:rgba(255,122,61,.5);background:linear-gradient(180deg,#4a1f4f,#2a1650)}
+.foot{color:var(--muted);font-size:14px;text-align:center;margin-top:10px}
+
+/* --- oyun ekranı --- */
+.hud{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.hud h2{font-size:clamp(24px,3.4vw,34px);flex:1 1 auto}
+.back{width:48px;height:48px;border-radius:14px;background:var(--card2);border:1px solid var(--line);font-size:22px;font-weight:800}
+.dots{display:flex;gap:6px}
+.dots i{width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.15)}
+.dots i.on{background:var(--teal)}.dots i.cur{background:var(--yellow);box-shadow:0 0 0 4px rgba(255,210,63,.25)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:30px;background:var(--card2);border:1px solid var(--line);font-weight:800;white-space:nowrap}
+.chip.combo{background:linear-gradient(90deg,var(--pink),var(--orange));color:#2a0e2a;border:0}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;align-items:start}
+.board{padding:18px 22px 22px;min-height:300px;background:linear-gradient(180deg,#123b3a,#0c2b2c);border:6px solid #6b4a2b;border-radius:18px;box-shadow:inset 0 0 40px rgba(0,0,0,.45),0 18px 40px -24px #000}
+.board .lbl{font-family:var(--fd);color:#9fd8cf;font-size:16px;margin-bottom:6px;display:flex;justify-content:space-between}
+.lines{font-family:var(--fd);font-weight:600;font-size:clamp(24px,3.2vw,34px);line-height:1.5;color:#f2fbf8}
+.lines div{white-space:nowrap;overflow-x:auto}
+.lines div:not(:first-child){padding-left:.9em}
+.lines i{font-style:normal;color:#ffb38a}
+.lines u{text-decoration:none;color:var(--yellow);font-weight:800}
+.lines .new{animation:chalk .5s ease-out}
+.panel{padding:20px 22px}
+.story{background:rgba(255,255,255,.07);border-left:4px solid var(--blue);border-radius:10px;padding:10px 14px;margin-bottom:12px;font-weight:700}
+.q{font-size:19px;font-weight:700;margin-bottom:14px}
+.q b{color:var(--yellow);white-space:nowrap}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{min-height:60px;border-radius:14px;background:var(--card2);border:2px solid var(--line);font-family:var(--fd);font-size:24px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px;padding:6px 10px}
+.opt:hover:not(:disabled){border-color:var(--yellow)}
+.opt .kb{font-family:var(--fb);font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:0 6px}
+.opt.no{opacity:.45;border-color:var(--bad);text-decoration:line-through}
+.opt.yes{border-color:var(--teal);background:rgba(47,224,192,.18)}
+.disp{font-family:var(--fd);font-size:44px;font-weight:800;text-align:center;background:#0d0a26;border:2px solid var(--line);border-radius:14px;min-height:72px;line-height:66px;letter-spacing:2px;margin-bottom:12px;color:var(--yellow)}
+.disp.empty{color:rgba(255,255,255,.25)}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.key{min-height:54px;border-radius:12px;background:var(--card2);border:1px solid var(--line);font-family:var(--fd);font-size:26px;font-weight:800;box-shadow:0 3px 0 #120e38}
+.key:active{transform:translateY(2px);box-shadow:0 1px 0 #120e38}
+.key.alt{font-size:17px;color:var(--muted)}
+.key.go{background:var(--teal);color:#062a26;font-size:18px;box-shadow:0 3px 0 #128a74}
+.picks{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.pk{width:96px;height:96px;border-radius:50%;font-family:var(--fd);font-size:32px;font-weight:800;background:radial-gradient(circle at 35% 30%,#7aa2ff,#2c3fb3);box-shadow:0 8px 20px -8px #000,inset 0 -6px 0 rgba(0,0,0,.25);transition:transform .15s}
+.pk.sel{background:radial-gradient(circle at 35% 30%,#ffe27a,#e08a00);color:#2a1600;transform:scale(1.08)}
+.fig{position:relative;height:190px;background:rgba(0,0,0,.25);border-radius:14px;margin-bottom:12px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.hopbar{display:flex;gap:8px;flex-wrap:wrap}
+.hopbar .btn{flex:1 1 90px;white-space:nowrap;padding:10px 12px;font-size:20px;font-family:var(--fd)}
+.hoplist{color:var(--muted);font-weight:700;margin-top:10px;min-height:26px}
+.fb{margin-top:14px;min-height:28px;font-weight:700}
+.fb .good{color:var(--teal);font-size:20px;font-family:var(--fd)}
+.fb .badm{color:var(--bad)}
+.fb .why{display:block;color:var(--ink);font-weight:600;margin-top:4px}
+.fb .btn{margin-top:12px}
+.shake{animation:shake .4s}
+.xpf{position:fixed;pointer-events:none;font-family:var(--fd);font-weight:800;font-size:26px;color:var(--yellow);animation:up 1s ease-out forwards;z-index:9}
+
+/* --- modal / sonuç --- */
+.ov{position:fixed;inset:0;background:rgba(8,6,25,.78);display:grid;place-items:center;padding:16px;z-index:20;animation:fade .2s}
+.modal{max-width:560px;width:100%;padding:24px;max-height:92vh;overflow:auto}
+.modal h2{font-size:32px;color:var(--yellow);margin-bottom:8px}
+.modal .rule{font-weight:700;margin-bottom:12px}
+.modal .board{min-height:0;margin:12px 0 18px}
+.modal .row{display:flex;gap:10px;flex-wrap:wrap}
+.bigstars{display:flex;justify-content:center;gap:10px;margin:10px 0 14px}
+.bigstars svg{width:68px;height:68px;animation:pop .5s backwards}
+.bigstars svg:nth-child(2){animation-delay:.25s}.bigstars svg:nth-child(3){animation-delay:.5s}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px;text-align:center}
+.stats div{background:rgba(255,255,255,.07);border-radius:12px;padding:8px}
+.stats b{display:block;font-family:var(--fd);font-size:28px;color:var(--yellow)}
+.conf{position:fixed;top:-20px;width:10px;height:16px;z-index:30;pointer-events:none;animation:fall 2.4s linear forwards}
+
+/* --- meteor --- */
+.arena{position:relative;height:min(56vh,480px);overflow:hidden;border-radius:18px;border:1px solid var(--line);background:linear-gradient(180deg,#0a0820,#1b1255 70%,#3b1a5a)}
+.ground{position:absolute;left:0;right:0;bottom:0;height:46px;background:linear-gradient(180deg,#5b3a8a,#2a1650);border-top:3px solid #8f6fd6}
+.cannon{position:absolute;left:50%;bottom:30px;width:60px;height:70px;margin-left:-30px}
+.met{position:absolute;left:0;top:0;padding:8px 14px;border-radius:40px;font-family:var(--fd);font-weight:800;font-size:22px;white-space:nowrap;background:radial-gradient(circle at 35% 30%,#a08a7a,#4a3a33);border:2px solid #c9a98f;box-shadow:0 -14px 22px -6px rgba(255,122,61,.8);will-change:transform}
+.met.boom{animation:boom .35s forwards;background:var(--yellow);color:#2a1600}
+.laser{position:absolute;height:4px;background:linear-gradient(90deg,var(--teal),#fff);transform-origin:0 50%;border-radius:4px;box-shadow:0 0 12px var(--teal);animation:fade .25s reverse forwards}
+.mctl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:14px;margin-top:14px;align-items:start}
+.mctl .disp{margin:0}
+.arena.hit{animation:shake .4s}
+
+@keyframes float{50%{transform:translateY(-8px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes chalk{from{opacity:0;transform:translateX(-10px)}}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+@keyframes up{to{transform:translateY(-60px);opacity:0}}
+@keyframes fade{from{opacity:0}}
+@keyframes pop{from{transform:scale(0) rotate(-40deg)}}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@keyframes boom{to{transform:var(--t) scale(1.8);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+@media (max-width:820px){.stage{grid-template-columns:minmax(0,1fr)}.board{min-height:0}.mctl{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.pilot{grid-template-columns:auto minmax(0,1fr)}.rank{grid-column:1/-1;text-align:left}.bar{margin-left:0}.logo{width:54px;height:70px}.opts{grid-template-columns:minmax(0,1fr)}.pk{width:82px;height:82px;font-size:28px}.stats b{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><p style="padding:40px;text-align:center">Zihin Roketi yükleniyor…</p></div>
+<script>
+{
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pickOne = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const MI = '−';
+let store = {};
+try { store = JSON.parse(localStorage.getItem('zihinRoketi') || '{}') || {}; } catch (e) { store = {}; }
+store.stars = store.stars || {};
+const save = () => { try { localStorage.setItem('zihinRoketi', JSON.stringify(store)); } catch (e) {} };
+
+/* ---------- ses ---------- */
+let ac = null;
+function tone(fs, d = .1, type = 'triangle', vol = .14) {
+  if (store.muted) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state === 'suspended') ac.resume();
+    const t = ac.currentTime;
+    fs.forEach((f, i) => {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = type; o.frequency.value = f;
+      g.gain.setValueAtTime(0, t + i * d);
+      g.gain.linearRampToValueAtTime(vol, t + i * d + .01);
+      g.gain.exponentialRampToValueAtTime(.001, t + i * d + d);
+      o.connect(g); g.connect(ac.destination); o.start(t + i * d); o.stop(t + i * d + d + .03);
+    });
+  } catch (e) {}
+}
+const sfx = {
+  ok: () => tone([660, 880, 1175], .08),
+  bad: () => tone([230, 170], .13, 'sawtooth', .07),
+  hop: up => tone([up ? 560 : 420, up ? 760 : 300], .05, 'square', .05),
+  win: () => tone([523, 659, 784, 1047, 1319], .11),
+  boom: () => tone([150, 80], .12, 'sawtooth', .1),
+  zap: () => tone([1400, 900], .05, 'square', .05)
+};
+
+/* ---------- çizimler ---------- */
+const STAR = (on = true) => `<svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" fill="${on ? '#ffd23f' : 'rgba(255,255,255,.16)'}" stroke="${on ? '#e08a00' : 'none'}" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
+const ROCKET = `<svg viewBox="0 0 40 60" aria-hidden="true"><path d="M16 46h8l-4 13z" fill="#ffd23f"/><path d="M14 44h12l-2 6h-8z" fill="#ff7a3d"/><path d="M20 2c9 8 12 20 12 33H8C8 22 11 10 20 2z" fill="#f6f3ff"/><path d="M20 2c9 8 12 20 12 33h-6c0-12-2-22-6-31z" fill="#d9d2ff"/><circle cx="20" cy="21" r="5.5" fill="#39d0ff" stroke="#2c2573" stroke-width="2.4"/><path d="M8 30l-6 13 9-3zM32 30l6 13-9-3z" fill="#ff5d8f"/><path d="M11 35h18l-2 9H13z" fill="#ff5d8f"/></svg>`;
+function planet(id, c1, c2, ring) {
+  const rp = 'rotate(-18 50 52)';
+  return `<svg class="pp" viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="g${id}" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></radialGradient></defs>
+  ${ring ? `<ellipse cx="50" cy="52" rx="47" ry="12" fill="none" stroke="${c1}" stroke-opacity=".45" stroke-width="4" transform="${rp}"/>` : ''}
+  <circle cx="50" cy="50" r="31" fill="url(#g${id})"/><circle cx="41" cy="45" r="5" fill="#000" opacity=".13"/><circle cx="61" cy="61" r="7" fill="#000" opacity=".1"/><circle cx="62" cy="38" r="3" fill="#000" opacity=".1"/>
+  <path d="M27 42a25 25 0 0 1 17-17" stroke="#fff" stroke-opacity=".55" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  ${ring ? `<path d="M3 52A47 12 0 0 0 97 52" fill="none" stroke="${c1}" stroke-width="4" transform="${rp}"/>` : ''}</svg>`;
+}
+
+/* ---------- görevler (kitaptaki yöntemler) ---------- */
+const MS = [
+  { id: 'atla', g: 't', name: 'Onluk Atlama', c: ['#ffb066', '#d9480f', 1], short: 'Önce onar, sonra birer ekle.',
+    rule: 'Toplanan sayılardan biri, diğerinin üstüne önce onar eklenir, daha sonra kalan birlikler eklenir.',
+    ex: ['72 + 23', '= 72 + <i>10 + 10 + 3</i>', '= 82 + <i>10 + 3</i>', '= 92 + <i>3</i>', '= <u>95</u>'] },
+  { id: 'tamam', g: 't', name: 'Onluğa Tamamla', c: ['#7fe3ff', '#1462c9', 0], short: 'Bir sayıyı 10’un katına tamamla.',
+    rule: 'Toplanan sayılardan birini 10’un katına benzetmek için diğer sayıdan birlik alınır.',
+    ex: ['36 + 28', '= 36 + <i>4</i> + <i>24</i>', '= 40 + 24', '= <u>64</u>'] },
+  { id: 'parca', g: 't', name: 'Parçala ve Topla', c: ['#cfa6ff', '#5b2bd1', 1], short: 'Onluk ve birliklerine ayır.',
+    rule: 'Toplanan sayılardan biri onluk ve birliklerine ayrılarak diğer sayı ile toplanır.',
+    ex: ['74 + 62', '= 74 + <i>60</i> + <i>2</i>', '= 134 + 2', '= <u>136</u>'] },
+  { id: 'esler', g: 't', name: 'Kolay Eşler', c: ['#ffe27a', '#e08a00', 0], short: 'Önce kolay toplananları bul.',
+    rule: 'Önce kolay toplanan sayılar toplanarak başlanır. Toplamı 10’un katı olan iki sayıyı bul!',
+    ex: ['45 + 37 + 15', '= <i>45 + 15</i> + 37', '= 60 + 37', '= <u>97</u>'] },
+  { id: 'cparca', g: 'c', name: 'Parçala ve Çıkar', c: ['#ff9dbd', '#b3134f', 0], short: 'Çıkanı onluk ve birliklerine ayır.',
+    rule: 'Çıkan sayı onluklarına ve birliklerine ayrılıp eksilenden sırayla çıkarılır.',
+    ex: ['68 − 43', '= 68 − <i>40</i> − <i>3</i>', '= 28 − 3', '= <u>25</u>'] },
+  { id: 'geri', g: 'c', name: 'Onar Geri Say', c: ['#7af0c9', '#0d8a6a', 1], short: 'Eksilenden onar onar çıkar.',
+    rule: 'Eksilen sayıdan çıkan sayı onar onar çıkarılır, sonra kalan birlikler çıkarılır.',
+    ex: ['95 − 33', '= 95 − <i>10 − 10 − 10 − 3</i>', '= 85 − <i>10 − 10 − 3</i>', '= 75 − <i>10 − 3</i>', '= 65 − 3 = <u>62</u>'] },
+  { id: 'denge', g: 'c', name: 'Denge Gezegeni', c: ['#a9c0ff', '#2c3fb3', 0], short: 'İkisine de aynı sayıyı ekle.',
+    rule: 'Çıkan sayı 10’un katına tamamlanacak şekilde hem eksilene hem çıkana aynı sayı eklenir. Fark değişmez!',
+    ex: ['72 − 38', '= (72 <i>+ 2</i>) − (38 <i>+ 2</i>)', '= 74 − 40', '= <u>34</u>'] },
+  { id: 'problem', g: 'p', name: 'Uzay Problemleri', c: ['#ffc9a8', '#c9482b', 1], short: 'Hikâyeyi oku, işlemi seç.',
+    rule: 'Problemi dikkatle oku: Bir şey ekleniyor mu, azalıyor mu, yoksa iki sayının farkı mı soruluyor? Sonra zihinden çöz.',
+    ex: ['Bilge’nin 196 lirası var. 28 lira daha atıyor.', '196 + 28', '= 196 + <i>4</i> + <i>24</i>', '= 200 + 24 = <u>224</u>'] }
+];
+
+const td = n => n - n % 10;
+function opts(correct, list) {
+  const out = [String(correct)];
+  for (const v of list) { const s = String(v); if (!out.includes(s) && out.length < 4) out.push(s); }
+  return shuffle(out);
+}
+function bigA() { return Math.random() < .3 ? R(110, 260) : R(21, 79); }
+
+const gen = {
+  atla() {
+    const a = bigA(), t = R(1, 3), o = R(1, 6), b = t * 10 + o;
+    return { board: [`${a} + <i>${b}</i>`], steps: [
+      { k: 'line', a, b, t, o, sign: 1, q: `Roket <b>${a}</b> sayısında. Toplam <b>${b}</b> ekleyecek şekilde zıpla: önce onar, sonra birer!`,
+        why: `${b} = ${t} onluk + ${o} birlik. ${t} kez +10, ${o} kez +1 zıplamalısın.`, reveal: [`= ${a} + <i>${Array(t).fill(10).join(' + ')} + ${o}</i>`] },
+      { k: 'input', q: `Roket nereye kondu? <b>${a} + ${b} = ?</b>`, ans: a + b,
+        why: `${a} sayısına ${t * 10} eklersen ${a + t * 10}, sonra ${o} eklersen ${a + b} olur.`, reveal: [`= ${a + t * 10} + <i>${o}</i>`, `= <u>${a + b}</u>`] }
+    ] };
+  },
+  geri() {
+    const t = R(1, 3), o = R(1, 5), b = t * 10 + o, a = Math.random() < .3 ? R(120, 240) : R(b + 15, 99);
+    return { board: [`${a} ${MI} <i>${b}</i>`], steps: [
+      { k: 'line', a, b, t, o, sign: -1, q: `Roket <b>${a}</b> sayısında. Toplam <b>${b}</b> geri git: önce onar, sonra birer!`,
+        why: `${b} = ${t} onluk + ${o} birlik. ${t} kez −10, ${o} kez −1 zıplamalısın.`, reveal: [`= ${a} ${MI} <i>${Array(t).fill(10).join(' − ')} − ${o}</i>`] },
+      { k: 'input', q: `Roket nereye kondu? <b>${a} ${MI} ${b} = ?</b>`, ans: a - b,
+        why: `${a} sayısından ${t * 10} çıkarırsan ${a - t * 10}, sonra ${o} çıkarırsan ${a - b} olur.`, reveal: [`= ${a - t * 10} ${MI} <i>${o}</i>`, `= <u>${a - b}</u>`] }
+    ] };
+  },
+  tamam() {
+    let a = R(2, 8) * 10 + R(5, 9); if (Math.random() < .3) a += 100;
+    const k = 10 - a % 10, b = R(1, 7) * 10 + R(k + 1, 9);
+    return { board: [`${a} + <i>${b}</i>`], steps: [
+      { k: 'choice', q: `<b>${a}</b> sayısını 10’un katına tamamlamak için <b>${b}</b> sayısından kaç birlik alalım?`, ans: String(k),
+        opts: opts(k, [k + 1, a % 10, b % 10, k - 1 || 6]),
+        why: `${a} + ${k} = ${a + k}. Bu yüzden ${b} sayısından ${k} alırız, geriye ${b - k} kalır.`,
+        reveal: [`= ${a} + <i>${k}</i> + <i>${b - k}</i>`, `= ${a + k} + ${b - k}`] },
+      { k: 'input', q: `Şimdi kolay: <b>${a + k} + ${b - k} = ?</b>`, ans: a + b,
+        why: `${a + k} sayısı 10’un katı. ${a + k} + ${td(b - k)} = ${a + k + td(b - k)}, sonra + ${(b - k) % 10}.`, reveal: [`= <u>${a + b}</u>`] }
+    ] };
+  },
+  parca() {
+    const a = bigA(), b = R(1, 8) * 10 + R(1, 9), T = td(b), O = b % 10;
+    return { board: [`${a} + <i>${b}</i>`], steps: [
+      { k: 'choice', q: `<b>${b}</b> sayısını onluk ve birliklerine ayır.`, ans: `${T} + ${O}`,
+        opts: opts(`${T} + ${O}`, [`${T / 10} + ${O}`, `${T + 10} + ${O}`, `${T} + ${O * 10}`]),
+        why: `${b} sayısında ${T / 10} onluk ve ${O} birlik var: ${b} = ${T} + ${O}.`, reveal: [`= ${a} + <i>${T}</i> + <i>${O}</i>`] },
+      { k: 'input', q: `Önce onlukları ekle: <b>${a} + ${T} = ?</b>`, ans: a + T,
+        why: `${a} sayısına ${T / 10} onluk ekle: ${a + T}.`, reveal: [`= ${a + T} + <i>${O}</i>`] },
+      { k: 'input', q: `Sonra birlikleri ekle: <b>${a + T} + ${O} = ?</b>`, ans: a + b,
+        why: `${a + T} + ${O} = ${a + b}.`, reveal: [`= <u>${a + b}</u>`] }
+    ] };
+  },
+  esler() {
+    const x = R(1, 8) * 10 + R(1, 9), y = R(1, 8) * 10 + (10 - x % 10);
+    let z; do { z = R(11, 99); } while (z % 10 === 0 || (z + x) % 10 === 0 || (z + y) % 10 === 0);
+    const nums = shuffle([x, y, z]);
+    return { board: [nums.join(' + ')], steps: [
+      { k: 'pick', nums, q: 'Toplamı <b>10’un katı</b> olan (sonu 0 ile biten) iki sayıya dokun.',
+        why: `Birlikler basamağına bak: ${x % 10} + ${y % 10} = 10. O hâlde ${x} + ${y} = ${x + y}.`,
+        reveal: [`= <i>${x} + ${y}</i> + ${z}`, `= ${x + y} + ${z}`] },
+      { k: 'input', q: `<b>${x + y} + ${z} = ?</b>`, ans: x + y + z,
+        why: `${x + y} + ${td(z)} = ${x + y + td(z)}, sonra + ${z % 10}.`, reveal: [`= <u>${x + y + z}</u>`] }
+    ] };
+  },
+  cparca() {
+    const a = Math.random() < .3 ? R(120, 260) : R(45, 99);
+    const b = R(1, Math.min(8, Math.floor(a / 10) - 1)) * 10 + R(1, 9), T = td(b), O = b % 10;
+    return { board: [`${a} ${MI} <i>${b}</i>`], steps: [
+      { k: 'choice', q: `Çıkan sayı <b>${b}</b>. Onu onluk ve birliklerine ayır.`, ans: `${T} ve ${O}`,
+        opts: opts(`${T} ve ${O}`, [`${T / 10} ve ${O}`, `${T + 10} ve ${O}`, `${T} ve ${O * 10}`]),
+        why: `${b} = ${T} + ${O}. Önce ${T}, sonra ${O} çıkaracağız.`, reveal: [`= ${a} ${MI} <i>${T}</i> ${MI} <i>${O}</i>`] },
+      { k: 'input', q: `Önce onlukları çıkar: <b>${a} ${MI} ${T} = ?</b>`, ans: a - T,
+        why: `${a} sayısından ${T / 10} onluk çıkar: ${a - T}.`, reveal: [`= ${a - T} ${MI} <i>${O}</i>`] },
+      { k: 'input', q: `Sonra birlikleri çıkar: <b>${a - T} ${MI} ${O} = ?</b>`, ans: a - b,
+        why: `${a - T} ${MI} ${O} = ${a - b}.`, reveal: [`= <u>${a - b}</u>`] }
+    ] };
+  },
+  denge() {
+    let a, b;
+    if (Math.random() < .3) { a = R(300, 980); do { b = R(110, a - 100); } while (b % 10 === 0); }
+    else { b = R(1, 7) * 10 + R(1, 8); a = R(b + 12, 99); }
+    const k = 10 - b % 10;
+    return { board: [`${a} ${MI} <i>${b}</i>`], steps: [
+      { k: 'choice', q: `Çıkan sayı <b>${b}</b>. Onu 10’un katı yapmak için iki sayıya da kaç ekleyelim?`, ans: String(k),
+        opts: opts(k, [b % 10, k < 9 ? k + 1 : k - 1, k > 1 ? k - 1 : 3]),
+        why: `${b} + ${k} = ${b + k}. İki sayıya da ${k} eklersek aradaki fark değişmez.`,
+        reveal: [`= (${a} <i>+ ${k}</i>) ${MI} (${b} <i>+ ${k}</i>)`, `= ${a + k} ${MI} ${b + k}`] },
+      { k: 'input', q: `Şimdi kolay: <b>${a + k} ${MI} ${b + k} = ?</b>`, ans: a - b,
+        why: `10’un katını çıkarmak kolaydır: ${a + k} ${MI} ${b + k} = ${a - b}.`, reveal: [`= <u>${a - b}</u>`] }
+    ] };
+  },
+  problem() {
+    const N = pickOne([['Bilge', 'Bilge’den'], ['Nehir', 'Nehir’den'], ['Efe', 'Efe’den'], ['Can', 'Can’dan'], ['Ela', 'Ela’dan'], ['Deniz', 'Deniz’den'], ['Arda', 'Arda’dan']]);
+    const T = pickOne([
+      () => { const a = R(120, 199), b = R(13, 49); return [`${N[0]} kumbarasında ${a} lira var. Kumbarasına ${b} lira daha atarsa kaç lirası olur?`, a, b, '+', `Para ekleniyor, yani toplama: ${a} + ${b}.`]; },
+      () => { const a = R(8, 14), b = R(31, 46); return [`${N[0]} ${a} yaşında, annesi ${b} yaşında. Annesi ${N[1]} kaç yaş büyüktür?`, b, a, '-', `“Kaç yaş büyük” farkı sorar: büyük sayıdan küçüğü çıkarırız, ${b} ${MI} ${a}.`]; },
+      () => { const a = R(70, 98), b = R(23, 48); return [`Uzay istasyonunda ${a} litre su vardı. Astronotlar ${b} litresini kullandı. Kaç litre su kaldı?`, a, b, '-', `Su azalıyor, yani çıkarma: ${a} ${MI} ${b}.`]; },
+      () => { const a = R(140, 260), b = R(25, 68); return [`Bir roket ilk gün ${a} km, ikinci gün ${b} km yol aldı. Toplam kaç km yol aldı?`, a, b, '+', `“Toplam” istendiği için toplama yaparız: ${a} + ${b}.`]; },
+      () => { const a = R(120, 240), b = R(35, 89); return [`${N[0]} ${a} sayfalık bir kitabın ${b} sayfasını okudu. Okuması gereken kaç sayfa kaldı?`, a, b, '-', `Okunan sayfalar tüm kitaptan çıkarılır: ${a} ${MI} ${b}.`]; },
+      () => { const a = R(36, 75), b = R(17, 48); return [`Sınıf kütüphanesinde ${a} hikâye kitabı vardı. Okula ${b} kitap daha bağışlandı. Şimdi kaç kitap var?`, a, b, '+', `Kitap ekleniyor, yani toplama: ${a} + ${b}.`]; },
+      () => { const a = R(85, 150), b = R(18, 39); return [`Fiyatı ${a} lira olan uzay oyuncağında ${b} lira indirim yapıldı. Oyuncağın yeni fiyatı kaç lira?`, a, b, '-', `İndirim fiyatı azaltır, yani çıkarma: ${a} ${MI} ${b}.`]; }
+    ])();
+    const [story, a, b, op, why] = T, add = op === '+', ex = add ? `${a} + ${b}` : `${a} ${MI} ${b}`, ans = add ? a + b : a - b;
+    const wrongEx = add ? `${a} ${MI} ${b}` : `${a} + ${b}`;
+    let tip;
+    if (add) { const k = (10 - a % 10) % 10; tip = k && b % 10 > k ? `İpucu: ${b} sayısından ${k} al, ${a + k} + ${b - k} = ${ans}.` : `İpucu: ${a} + ${td(b)} = ${a + td(b)}, sonra + ${b % 10} = ${ans}.`; }
+    else { const k = (10 - b % 10) % 10; tip = k ? `İpucu: ikisine de ${k} ekle: ${a + k} ${MI} ${b + k} = ${ans}.` : `İpucu: ${a} ${MI} ${b} = ${ans}.`; }
+    return { story, board: [], steps: [
+      { k: 'choice', q: 'Bu problemi hangi işlemle çözeriz?', ans: ex, opts: shuffle([ex, wrongEx]), why, reveal: [ex] },
+      { k: 'input', q: `<b>${ex} = ?</b>`, ans, why: tip, reveal: [`= <u>${ans}</u>`] }
+    ] };
+  }
+};
+
+/* ---------- durum ---------- */
+let view = 'home', S = null, MT = null;
+const total = () => Object.values(store.stars).reduce((s, v) => s + v, 0);
+const RANKS = [[0, 'Çaylak Pilot'], [6, 'Yörünge Kaşifi'], [12, 'Galaksi Kaptanı'], [20, 'Zihin Komutanı']];
+function rankOf(n) { let r = 0; RANKS.forEach((x, i) => { if (n >= x[0]) r = i; }); return r; }
+
+/* ---------- ana sayfa ---------- */
+function home() {
+  view = 'home'; stopMeteor();
+  const n = total(), ri = rankOf(n), next = RANKS[ri + 1];
+  const pct = next ? Math.round((n - RANKS[ri][0]) / (next[0] - RANKS[ri][0]) * 100) : 100;
+  const card = m => `<button class="pl card" data-m="${m.id}">${planet(m.id, ...m.c)}<h3>${m.name}</h3><p>${m.short}</p><span class="stars">${[1, 2, 3].map(i => STAR((store.stars[m.id] || 0) >= i)).join('')}</span></button>`;
+  const grp = g => MS.filter(m => m.g === g).map(card).join('');
+  app.innerHTML = `
+  <header class="pilot card">
+    <div class="logo">${ROCKET}</div>
+    <div><h1>Zihin Roketi</h1><p class="sub">Zihinden toplama ve çıkarma görevleri. Her gezegen bir yöntem, her doğru cevap yakıt!</p></div>
+    <div class="rank"><span class="tot">${STAR()} ${n} / ${MS.length * 3}</span><b>${RANKS[ri][1]}</b>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+      <small style="color:var(--muted)">${next ? `${next[1]} için ${next[0] - n} yıldız` : 'En yüksek rütbe!'}</small></div>
+  </header>
+  <section class="gal"><h2>Toplama Galaksisi</h2><p class="hint">Kitaptaki 4 toplama yöntemi. Soldan sağa doğru git.</p><div class="planets">${grp('t')}</div></section>
+  <section class="gal"><h2>Çıkarma Galaksisi</h2><p class="hint">Kitaptaki 3 çıkarma yöntemi.</p><div class="planets">${grp('c')}</div></section>
+  <section class="gal"><h2>Görev Üssü</h2><p class="hint">Problemleri çöz, sonra hızını meteor yağmurunda dene.</p><div class="planets">${grp('p')}
+    <button class="pl card boss" data-meteor="1"><span class="tag">Hız testi</span>${planet('met', '#ffd23f', '#c9482b', 0)}<h3>Meteor Yağmuru</h3><p>Meteorlar düşmeden işlemleri zihinden çöz!</p><span class="stars" style="color:var(--yellow);font-weight:800">Rekor: ${store.meteor || 0}</span></button></div></section>
+  <p class="foot"><button class="btn ghost" data-mute="1">${store.muted ? 'Sesi aç' : 'Sesi kapat'}</button></p>`;
+}
+
+/* ---------- görev ---------- */
+function startMission(id) {
+  const m = MS.find(x => x.id === id);
+  S = { m, qi: 0, N: 6, mistakes: 0, xp: 0, combo: 0, best: 0 };
+  view = 'play';
+  showRule(true);
+}
+function showRule(first) {
+  const m = S.m, ov = document.createElement('div');
+  ov.className = 'ov';
+  ov.innerHTML = `<div class="modal card" role="dialog" aria-label="${m.name}"><div style="display:flex;gap:14px;align-items:center">${planet('r' + m.id, ...m.c).replace('class="pp"', 'class="pp" width="80" height="80"')}<h2>${m.name}</h2></div>
+    <p class="rule">${m.rule}</p><div class="board"><div class="lbl">Örnek</div><div class="lines">${m.ex.map(l => `<div>${l}</div>`).join('')}</div></div>
+    <div class="row"><button class="btn" data-close="1">${first ? 'Göreve başla' : 'Devam et'}</button>${first ? '<button class="btn ghost" data-home="1">Haritaya dön</button>' : ''}</div></div>`;
+  document.body.appendChild(ov);
+  ov.querySelector('[data-close]').focus();
+  ov.addEventListener('click', e => {
+    if (e.target.closest('[data-close]')) { ov.remove(); if (first) nextQ(); }
+    if (e.target.closest('[data-home]')) { ov.remove(); home(); }
+  });
+}
+function nextQ() {
+  if (S.qi >= S.N) return finish();
+  S.q = gen[S.m.id](); S.si = 0; S.lines = [...S.q.board]; S.wait = false;
+  app.innerHTML = `<section>
+    <div class="hud"><button class="back" data-home="1" aria-label="Haritaya dön">←</button><h2>${S.m.name}</h2>
+      <span class="dots">${Array.from({ length: S.N }, (_, i) => `<i class="${i < S.qi ? 'on' : i === S.qi ? 'cur' : ''}"></i>`).join('')}</span>
+      <span class="chip combo" id="combo" ${S.combo >= 2 ? '' : 'hidden'}>${S.combo} seri</span>
+      <span class="chip">${STAR()} <span id="xp">${S.xp}</span> puan</span>
+      <button class="chip" data-rule="1">Yöntemi gör</button></div>
+    <div class="stage">
+      <div class="board"><div class="lbl"><span>Kara tahta</span><span>Soru ${S.qi + 1} / ${S.N}</span></div><div class="lines" id="lines"></div></div>
+      <div class="panel card">${S.q.story ? `<p class="story">${S.q.story}</p>` : ''}<p class="q" id="q"></p><div id="ctl"></div><div class="fb" id="fb" aria-live="polite"></div></div>
+    </div></section>`;
+  drawLines(0); step();
+}
+function drawLines(fresh) {
+  const L = S.lines.length ? S.lines : ['<span style="opacity:.4">…</span>'];
+  $('#lines').innerHTML = L.map((l, i) => `<div class="${i >= L.length - fresh ? 'new' : ''}">${l}</div>`).join('');
+}
+const keypad = () => `<div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button class="key" data-k="${n}">${n}</button>`).join('')}<button class="key alt" data-k="del">Sil</button><button class="key" data-k="0">0</button><button class="key go" data-k="ok">Tamam</button></div>`;
+const cur = () => S && S.q && S.q.steps[S.si];
+function step() {
+  const st = cur(); S.tries = 0; S.typed = ''; S.sel = []; S.hops = [];
+  $('#q').innerHTML = st.q; $('#fb').innerHTML = '';
+  const c = $('#ctl');
+  if (st.k === 'choice') c.innerHTML = `<div class="opts">${st.opts.map((o, i) => `<button class="opt" data-o="${i}"><span class="kb">${i + 1}</span>${o}</button>`).join('')}</div>`;
+  if (st.k === 'input') { c.innerHTML = `<div class="disp empty" id="disp">?</div>${keypad()}`; }
+  if (st.k === 'pick') c.innerHTML = `<div class="picks">${st.nums.map((n, i) => `<button class="pk" data-p="${i}">${n}</button>`).join('')}</div>`;
+  if (st.k === 'line') {
+    const s = st.sign > 0 ? '+' : '−';
+    c.innerHTML = `<div class="fig"><svg id="nl"></svg></div>
+      <div class="hopbar"><button class="btn teal" data-h="10">${s}10</button><button class="btn teal" data-h="1">${s}1</button><button class="btn ghost" data-h="undo">Geri al</button><button class="btn" data-h="ok">Tamam</button></div>
+      <p class="hoplist" id="hl">Zıplamak için düğmelere bas.</p>`;
+    const svg = $('#nl');
+    S.ro && S.ro.disconnect();
+    S.ro = new ResizeObserver(() => drawLine()); S.ro.observe(svg);
+    drawLine();
+  }
+}
+function drawLine() {
+  const svg = $('#nl'); if (!svg) return;
+  const st = cur(), W = svg.clientWidth, H = svg.clientHeight; if (!W) return;
+  const sg = st.sign, a = st.a, end = a + sg * st.b;
+  let lo = Math.min(a, end), hi = Math.max(a, end);
+  lo = Math.floor((lo - (sg < 0 ? 12 : 3)) / 10) * 10; hi = Math.ceil((hi + (sg > 0 ? 12 : 3)) / 10) * 10;
+  const P = 22, X = v => P + (v - lo) / (hi - lo) * (W - 2 * P), y = H - 46, u = (W - 2 * P) / (hi - lo);
+  let g = `<line x1="${P - 10}" y1="${y}" x2="${W - P + 10}" y2="${y}" stroke="#bdb5e6" stroke-width="3" stroke-linecap="round"/>`;
+  for (let v = lo; v <= hi; v++) {
+    const big = v % 10 === 0, mid = v % 5 === 0;
+    if (!big && u < 3.2) continue;
+    g += `<line x1="${X(v)}" y1="${y - (big ? 10 : mid ? 7 : 4)}" x2="${X(v)}" y2="${y + (big ? 10 : mid ? 7 : 4)}" stroke="#bdb5e6" stroke-width="${big ? 2.4 : 1.2}"/>`;
+    if (big && (u * 10 > 26 || v % 20 === 0) && Math.abs(X(v) - X(a)) > 24) g += `<text x="${X(v)}" y="${y + 30}" fill="#bdb5e6" font-size="14" font-weight="800" text-anchor="middle" font-family="Nunito,sans-serif">${v}</text>`;
+  }
+  g += `<circle cx="${X(a)}" cy="${y}" r="6" fill="#ffd23f"/><text x="${X(a)}" y="${y + 30}" fill="#ffd23f" font-size="15" font-weight="800" text-anchor="middle" font-family="Nunito,sans-serif" stroke="#1a1550" stroke-width="4" paint-order="stroke">${a}</text>`;
+  let p = a;
+  S.hops.forEach(h => {
+    const q = p + sg * h, x1 = X(p), x2 = X(q), hh = h === 10 ? 58 : 26;
+    g += `<path d="M${x1} ${y - 4}Q${(x1 + x2) / 2} ${y - hh * 2} ${x2} ${y - 4}" fill="none" stroke="${h === 10 ? '#ff7a3d' : '#2fe0c0'}" stroke-width="3" stroke-dasharray="${h === 10 ? '0' : '4 3'}"/>`;
+    if (h === 10 && Math.abs(x2 - x1) > 22) g += `<text x="${(x1 + x2) / 2}" y="${y - hh - 6}" fill="#ffb38a" font-size="13" font-weight="800" text-anchor="middle" font-family="Nunito,sans-serif">${sg > 0 ? '+' : '−'}10</text>`;
+    p = q;
+  });
+  g += `<g transform="translate(${X(p)} ${y - 18}) rotate(${sg > 0 ? 90 : -90}) translate(-14 -21) scale(.7)">${ROCKET.replace(/<\/?svg[^>]*>/g, '')}</g>`;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = g;
+}
+function hop(h) {
+  const st = cur(); if (S.wait) return;
+  if (h === 'undo') S.hops.pop();
+  else if (h === 'ok') return checkLine();
+  else { if (S.hops.length >= 14) return; S.hops.push(+h); sfx.hop(st.sign > 0); }
+  const s = st.sign > 0 ? '+' : '−';
+  $('#hl').textContent = S.hops.length ? 'Zıplamalar: ' + S.hops.map(x => s + x).join('  ') : 'Zıplamak için düğmelere bas.';
+  drawLine();
+}
+function checkLine() {
+  const st = cur(), sum = S.hops.reduce((x, y) => x + y, 0);
+  if (sum === st.b) {
+    const tens = S.hops.filter(x => x === 10).length, order = S.hops.indexOf(1) === -1 || S.hops.lastIndexOf(10) < S.hops.indexOf(1);
+    let extra = '';
+    if (tens !== st.t) extra = `En kısa yol: ${st.t} kez 10, ${st.o} kez 1.`;
+    else if (!order) extra = 'Bir dahaki sefere önce onları, sonra birleri zıpla.';
+    return good(extra);
+  }
+  bad(`Toplam ${sum} ${st.sign > 0 ? 'ekledin' : 'geri gittin'}, ${st.b} olmalı. ${st.why}`, () => {
+    S.hops = [...Array(st.t).fill(10), ...Array(st.o).fill(1)]; drawLine();
+    $('#hl').textContent = 'Doğru zıplayış: ' + S.hops.map(x => (st.sign > 0 ? '+' : '−') + x).join('  ');
+  });
+}
+function key(k) {
+  const st = cur(); if (!st || st.k !== 'input' || S.wait) return;
+  if (k === 'del') S.typed = S.typed.slice(0, -1);
+  else if (k === 'ok') {
+    if (!S.typed) return;
+    if (+S.typed === st.ans) return good();
+    S.typed = ''; showDisp();
+    return bad(st.why, () => { S.typed = String(st.ans); showDisp(); });
+  }
+  else if (S.typed.length < 4) S.typed += k;
+  showDisp();
+}
+function showDisp() { const d = $('#disp'); if (!d) return; d.textContent = S.typed || '?'; d.classList.toggle('empty', !S.typed); }
+function choose(i) {
+  const st = cur(); if (S.wait) return;
+  const b = document.querySelector(`[data-o="${i}"]`); if (!b || b.disabled) return;
+  if (st.opts[i] === st.ans) { b.classList.add('yes'); good(); }
+  else { b.disabled = true; b.classList.add('no'); bad(st.why, () => { const j = st.opts.indexOf(st.ans); document.querySelector(`[data-o="${j}"]`).classList.add('yes'); }); }
+}
+function pick(i) {
+  const st = cur(); if (S.wait) return;
+  const at = S.sel.indexOf(i); at > -1 ? S.sel.splice(at, 1) : S.sel.push(i);
+  document.querySelectorAll('.pk').forEach((b, j) => b.classList.toggle('sel', S.sel.includes(j)));
+  if (S.sel.length === 2) {
+    const [p, q] = S.sel;
+    if ((st.nums[p] + st.nums[q]) % 10 === 0) good();
+    else setTimeout(() => { bad(`${st.nums[p]} + ${st.nums[q]} = ${st.nums[p] + st.nums[q]}, sonu 0 değil. ${st.why}`, () => {
+      S.sel = st.nums.map((n, j) => j).filter(j => st.nums.some((m, l) => l !== j && (n + m) % 10 === 0));
+      document.querySelectorAll('.pk').forEach((b, j) => b.classList.toggle('sel', S.sel.includes(j))); });
+      if (!S.wait) { S.sel = []; document.querySelectorAll('.pk').forEach(b => b.classList.remove('sel')); } }, 250);
+  }
+}
+const PRAISE = ['Harika!', 'Süper!', 'Tam isabet!', 'Mükemmel!', 'Roket gibi!', 'Çok iyi!'];
+function good(extra = '') {
+  S.wait = true; sfx.ok();
+  const gain = S.tries ? 5 : 10 + Math.min(S.combo, 5) * 2;
+  if (!S.tries) S.combo++; S.best = Math.max(S.best, S.combo); S.xp += gain;
+  $('#xp').textContent = S.xp;
+  const cb = $('#combo'); cb.hidden = S.combo < 2; cb.textContent = `${S.combo} seri`;
+  const r = $('#ctl').getBoundingClientRect(), f = document.createElement('div');
+  f.className = 'xpf'; f.textContent = '+' + gain; f.style.left = (r.left + r.width / 2 - 20) + 'px'; f.style.top = (r.top + 10) + 'px';
+  document.body.appendChild(f); setTimeout(() => f.remove(), 1000);
+  $('#fb').innerHTML = `<span class="good">${pickOne(PRAISE)}</span>${extra ? `<span class="why">${extra}</span>` : ''}`;
+  setTimeout(() => advance(), extra ? 1500 : 750);
+}
+function bad(why, reveal) {
+  sfx.bad(); S.mistakes++; S.combo = 0; S.tries++;
+  const cb = $('#combo'); if (cb) cb.hidden = true;
+  const p = $('.panel'); p.classList.remove('shake'); void p.offsetWidth; p.classList.add('shake');
+  if (S.tries >= 2) {
+    S.wait = true; reveal && reveal();
+    $('#fb').innerHTML = `<span class="badm">Doğrusunu birlikte görelim.</span><span class="why">${why}</span><button class="btn" data-next-step="1">Devam</button>`;
+    $('[data-next-step]').focus();
+  } else $('#fb').innerHTML = `<span class="badm">Bir daha dene!</span><span class="why">${why}</span>`;
+}
+function advance() {
+  const st = cur(); S.lines.push(...st.reveal); drawLines(st.reveal.length); S.si++;
+  if (S.si < S.q.steps.length) { S.wait = false; return step(); }
+  S.qi++; S.wait = true;
+  document.querySelectorAll('.dots i').forEach((d, i) => { d.className = i < S.qi ? 'on' : ''; });
+  $('#q').innerHTML = 'Soru tamamlandı! Kara tahtadaki adımları bir kez daha oku.';
+  $('#ctl').innerHTML = '';
+  $('#fb').innerHTML = `<button class="btn" data-next-q="1">${S.qi >= S.N ? 'Sonuçları gör' : 'Sonraki soru →'}</button>`;
+  $('[data-next-q]').focus();
+}
+function finish() {
+  const m = S.m, st = S.mistakes <= 1 ? 3 : S.mistakes <= 4 ? 2 : 1, old = store.stars[m.id] || 0, oldRank = rankOf(total());
+  store.stars[m.id] = Math.max(old, st); save(); sfx.win();
+  const newRank = rankOf(total()), i = MS.indexOf(m), nx = MS[i + 1];
+  app.innerHTML = `<section class="card modal" style="margin:30px auto;text-align:center">
+    <h2>${st === 3 ? 'Kusursuz görev!' : st === 2 ? 'Görev tamam!' : 'Görev tamam, devam!'}</h2><p style="color:var(--muted);font-weight:700">${m.name} gezegeni</p>
+    <div class="bigstars">${[1, 2, 3].map(k => STAR(st >= k)).join('')}</div>
+    <div class="stats"><div><b>${S.xp}</b>puan</div><div><b>${S.best}</b>en uzun seri</div><div><b>${S.mistakes}</b>hata</div></div>
+    ${newRank > oldRank ? `<p class="story" style="text-align:left">Yeni rütbe: <b>${RANKS[newRank][1]}</b>!</p>` : ''}
+    ${st < 3 ? `<p style="margin-bottom:14px;color:var(--muted)">3 yıldız için en fazla 1 hata yapmalısın. Tekrar dene!</p>` : ''}
+    <div class="row" style="justify-content:center">${nx ? `<button class="btn" data-m="${nx.id}">Sonraki gezegen: ${nx.name}</button>` : `<button class="btn" data-meteor="1">Meteor Yağmuru</button>`}
+      <button class="btn ghost" data-m="${m.id}">Tekrar oyna</button><button class="btn ghost" data-home="1">Haritaya dön</button></div></section>`;
+  if (st >= 2) confetti();
+}
+function confetti() {
+  const cs = ['#ffd23f', '#ff7a3d', '#2fe0c0', '#ff5d8f', '#39d0ff'];
+  for (let i = 0; i < 60; i++) {
+    const c = document.createElement('i'); c.className = 'conf';
+    c.style.left = Math.random() * 100 + 'vw'; c.style.background = pickOne(cs); c.style.animationDelay = Math.random() * .8 + 's';
+    document.body.appendChild(c); setTimeout(() => c.remove(), 3400);
+  }
+}
+
+/* ---------- meteor yağmuru ---------- */
+function meteorQ(lv) {
+  const add = Math.random() < .5;
+  if (add) { const a = R(12, 40 + lv * 12), b = R(11, 30 + lv * 8); return [`${a} + ${b}`, a + b]; }
+  const a = R(30, 60 + lv * 12), b = R(11, a - 8); return [`${a} ${MI} ${b}`, a - b];
+}
+function startMeteor() {
+  stopMeteor(); view = 'meteor';
+  MT = { t: 90, score: 0, lives: 3, list: [], spawn: 0, typed: '', run: false, last: 0, combo: 0 };
+  app.innerHTML = `<section>
+    <div class="hud"><button class="back" data-home="1" aria-label="Haritaya dön">←</button><h2>Meteor Yağmuru</h2>
+      <span class="chip">Süre <span id="mt">90</span></span><span class="chip">${STAR()} <span id="msc">0</span></span><span class="chip" id="ml"></span></div>
+    <div class="arena" id="ar"><div class="ground"></div><div class="cannon">${ROCKET}</div></div>
+    <div class="mctl"><div><div class="disp empty" id="disp">?</div><p style="color:var(--muted);margin-top:8px;font-weight:700">Cevabı yaz: doğru sayı meteoru otomatik vurur. Rekor: ${store.meteor || 0}</p></div>${keypad()}</div></section>`;
+  lives();
+  const ov = document.createElement('div'); ov.className = 'ov';
+  ov.innerHTML = `<div class="modal card"><h2>Meteor Yağmuru</h2><p class="rule">Gezegene meteorlar düşüyor! Her meteorun üstündeki işlemi zihinden yap ve cevabı yaz. 90 saniye ve 3 canın var.</p><p style="color:var(--muted);margin-bottom:16px">Öğrendiğin yöntemleri kullan: onluğa tamamla, parçala, onar say.</p><div class="row"><button class="btn" data-go="1">Başla!</button><button class="btn ghost" data-home="1">Haritaya dön</button></div></div>`;
+  document.body.appendChild(ov); ov.querySelector('[data-go]').focus();
+  ov.addEventListener('click', e => {
+    if (e.target.closest('[data-go]')) { ov.remove(); MT.run = true; MT.last = performance.now(); requestAnimationFrame(loop); }
+    if (e.target.closest('[data-home]')) { ov.remove(); home(); }
+  });
+}
+function lives() { const l = $('#ml'); if (l) l.innerHTML = 'Can ' + [0, 1, 2].map(i => `<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z" fill="${i < MT.lives ? '#ff5d8f' : 'rgba(255,255,255,.18)'}"/></svg>`).join(''); }
+function stopMeteor() { if (MT) MT.run = false; document.querySelectorAll('.ov').forEach(o => o.remove()); }
+function loop(now) {
+  if (!MT || !MT.run || view !== 'meteor') return;
+  const dt = Math.min(.05, (now - MT.last) / 1000); MT.last = now;
+  const ar = $('#ar'); if (!ar) return;
+  const W = ar.clientWidth, H = ar.clientHeight - 46, lv = Math.min(5, Math.floor(MT.score / 60));
+  MT.t -= dt; MT.spawn -= dt;
+  if (MT.spawn <= 0 && MT.list.length < 4) {
+    const [txt, ans] = meteorQ(lv), el = document.createElement('div');
+    el.className = 'met'; el.textContent = txt; ar.appendChild(el);
+    const w = el.offsetWidth;
+    MT.list.push({ el, ans, x: R(6, Math.max(8, W - w - 6)), y: -50, v: H / (12 - lv * .9), w });
+    MT.spawn = Math.max(1.5, 3.4 - lv * .35);
+  }
+  for (const m of [...MT.list]) {
+    m.y += m.v * dt; m.el.style.transform = `translate(${m.x}px,${m.y}px)`;
+    if (m.y > H - 30) {
+      m.el.remove(); MT.list.splice(MT.list.indexOf(m), 1); MT.lives--; MT.combo = 0; sfx.boom(); lives();
+      ar.classList.remove('hit'); void ar.offsetWidth; ar.classList.add('hit');
+    }
+  }
+  $('#mt').textContent = Math.max(0, Math.ceil(MT.t));
+  if (MT.lives <= 0 || MT.t <= 0) return endMeteor();
+  requestAnimationFrame(loop);
+}
+function fire() {
+  const v = +MT.typed, hit = MT.list.filter(m => m.ans === v).sort((a, b) => b.y - a.y)[0];
+  if (!hit) return false;
+  const ar = $('#ar'), W = ar.clientWidth, H = ar.clientHeight;
+  const sx = W / 2, sy = H - 90, tx = hit.x + hit.w / 2, ty = hit.y + 20, len = Math.hypot(tx - sx, ty - sy);
+  const lz = document.createElement('div'); lz.className = 'laser';
+  lz.style.cssText = `left:${sx}px;top:${sy}px;width:${len}px;transform:rotate(${Math.atan2(ty - sy, tx - sx)}rad)`;
+  ar.appendChild(lz); setTimeout(() => lz.remove(), 260);
+  MT.list.splice(MT.list.indexOf(hit), 1);
+  hit.el.style.setProperty('--t', `translate(${hit.x}px,${hit.y}px)`); hit.el.classList.add('boom'); setTimeout(() => hit.el.remove(), 360);
+  MT.combo++; MT.score += 10 + Math.min(MT.combo - 1, 5) * 2; $('#msc').textContent = MT.score; sfx.zap(); sfx.ok();
+  return true;
+}
+function mkey(k) {
+  if (!MT || !MT.run) return;
+  if (k === 'del') MT.typed = MT.typed.slice(0, -1);
+  else if (k === 'ok') { if (MT.typed) { sfx.bad(); MT.combo = 0; } MT.typed = ''; }
+  else if (MT.typed.length < 4) { MT.typed += k; if (fire()) MT.typed = ''; }
+  const d = $('#disp'); d.textContent = MT.typed || '?'; d.classList.toggle('empty', !MT.typed);
+}
+function endMeteor() {
+  MT.run = false; const rec = MT.score > (store.meteor || 0);
+  if (rec) { store.meteor = MT.score; save(); }
+  sfx.win(); if (rec && MT.score) confetti();
+  const ov = document.createElement('div'); ov.className = 'ov';
+  ov.innerHTML = `<div class="modal card" style="text-align:center"><h2>${MT.lives <= 0 ? 'Kalkanlar düştü!' : 'Süre doldu!'}</h2>
+    <div class="stats"><div><b>${MT.score}</b>puan</div><div><b>${store.meteor || 0}</b>rekor</div><div><b>${MT.lives}</b>can</div></div>
+    ${rec && MT.score ? '<p class="story">Yeni rekor!</p>' : ''}
+    <div class="row" style="justify-content:center"><button class="btn" data-meteor="1">Tekrar oyna</button><button class="btn ghost" data-home="1">Haritaya dön</button></div></div>`;
+  document.body.appendChild(ov);
+  ov.addEventListener('click', e => { if (e.target.closest('[data-meteor]')) startMeteor(); if (e.target.closest('[data-home]')) home(); });
+}
+
+/* ---------- olaylar ---------- */
+app.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  const d = t.dataset;
+  if (d.m) startMission(d.m);
+  else if (d.meteor) startMeteor();
+  else if (d.home) home();
+  else if (d.mute) { store.muted = !store.muted; save(); home(); }
+  else if (d.rule) showRule(false);
+  else if (d.o) choose(+d.o);
+  else if (d.p) pick(+d.p);
+  else if (d.h) hop(d.h);
+  else if (d.k) view === 'meteor' ? mkey(d.k) : key(d.k);
+  else if (d.nextStep) advance();
+  else if (d.nextQ) nextQ();
+});
+document.addEventListener('keydown', e => {
+  if (document.querySelector('.ov') || e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = /^[0-9]$/.test(e.key) ? e.key : e.key === 'Backspace' ? 'del' : e.key === 'Enter' ? 'ok' : null;
+  if (view === 'meteor' && k) { e.preventDefault(); return mkey(k); }
+  if (view !== 'play' || !S) return;
+  const nb = $('[data-next-q],[data-next-step]');
+  if (k === 'ok' && nb) { e.preventDefault(); return nb.click(); }
+  const st = cur(); if (!st || !k) return;
+  if (st.k === 'input') { e.preventDefault(); key(k); }
+  else if (st.k === 'choice' && +k >= 1 && +k <= st.opts.length) choose(+k - 1);
+  else if (st.k === 'pick' && +k >= 1 && +k <= 3) pick(+k - 1);
+});
+window.zihinRoketi = { get S() { return S; }, get MT() { return MT; } };
+home();
+}
+</script>
+</body>
+</html>
